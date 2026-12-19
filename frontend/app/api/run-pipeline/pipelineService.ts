@@ -1,3 +1,5 @@
+import { detectForeignLanguageRequirement, LanguageAlertResult } from "../../utils/languageDetector";
+
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
 export interface RunPipelineParams {
@@ -17,6 +19,7 @@ export interface RunPipelineResult {
   remoteWarning: string;
   isInFrance: boolean;
   franceWarning: string;
+  languageAlert?: LanguageAlertResult;
   tailoredTitle: string;
   tailoredSummary: string;
   projectBullets: { project: string; bullets: string[] }[];
@@ -169,6 +172,15 @@ ${jobText.slice(0, 4500)}
 - Stage PFE OBLIGATOIREMENT à l'étranger pour valider le diplôme EILCO.
 - Si situé en France -> "isInFrance": true et alerte dans "franceWarning". Sinon -> "isInFrance": false.
 
+=== RÈGLE CONTRAINTE LANGUES (ANGLAIS & FRANÇAIS UNIQUEMENT) ===
+- Badroudine maîtrise uniquement le Français (natif) et l'Anglais (C1 — TOEIC 905/990).
+- Vérifie si l'offre exige ou mentionne une AUTRE langue (Allemand/German, Néerlandais/Dutch, Espagnol, Italien, Suédois, Danois, Finnois, Polonais, etc.).
+- "languageAlert":
+  * "status": "required" si une autre langue que EN/FR est OBLIGATOIRE (ex: "Fluent German and English", "C1 German required", "Fließend Deutsch"), "warning" si mentionnée en bonus/optionnel/alternative ("German is a plus", "German or English"), ou "none" si uniquement EN/FR.
+  * "detectedLanguages": liste en français des langues concernées (ex: ["Allemand"]).
+  * "evidenceQuotes": tableau contenant la phrase EXACTE mot-à-mot tirée de l'offre.
+  * "summary": courte phrase claire en français indiquant si c'est bloquant ou optionnel.
+
 === LETTRE DE MOTIVATION (COVER LETTER) CIBLÉE ===
 - Style exécutif sobre, zéro boilerplate, AUCUN emoji ni logo.
 - 4 paragraphes percutants : Accroche & adéquation entreprise, réalisations concrètes chiffrées, rigueur CPGE TSI & diplôme EILCO, disponibilité mars 2027 (6 mois) et mobilité internationale.
@@ -191,6 +203,12 @@ Réponds STRICTEMENT au format JSON valide respectant ce schéma :
   "remoteWarning": "string",
   "isInFrance": boolean,
   "franceWarning": "string",
+  "languageAlert": {
+    "status": "none" | "warning" | "required",
+    "detectedLanguages": ["string"],
+    "evidenceQuotes": ["Extrait exact mot-à-mot de l'offre concernant les langues"],
+    "summary": "string"
+  },
   "tailoredTitle": "string",
   "tailoredSummary": "string (3 lignes maximum)",
   "projectBullets": [
@@ -496,6 +514,41 @@ Réponds STRICTEMENT au format JSON valide respectant ce schéma :
     noFormalCoverLetter: Boolean(aiEmail.noFormalCoverLetter || noFormalCL),
     requiredAttachments: mergedAttachments,
   };
+
+  // Fusion déterministe + IA pour la détection de langues étrangères (Allemand, Néerlandais, Espagnol, etc.)
+  const deterministicLangAlert = detectForeignLanguageRequirement(`${jobTitle}\n${jobText}`);
+  const aiLang = parsedResult.languageAlert;
+  const aiHasValidLangAlert =
+    aiLang &&
+    (aiLang.status === "required" || aiLang.status === "warning") &&
+    Array.isArray(aiLang.detectedLanguages) &&
+    aiLang.detectedLanguages.length > 0;
+
+  if (deterministicLangAlert.status === "required") {
+    parsedResult.languageAlert = deterministicLangAlert;
+  } else if (aiHasValidLangAlert && aiLang.status === "required") {
+    parsedResult.languageAlert = {
+      status: "required",
+      detectedLanguages: aiLang.detectedLanguages.map((x: any) => String(x).trim()).filter(Boolean),
+      evidenceQuotes: Array.isArray(aiLang.evidenceQuotes) && aiLang.evidenceQuotes.length > 0
+        ? aiLang.evidenceQuotes.map((x: any) => String(x).trim()).filter(Boolean).slice(0, 3)
+        : deterministicLangAlert.evidenceQuotes,
+      summary: String(aiLang.summary || "").trim() || deterministicLangAlert.summary,
+    };
+  } else if (deterministicLangAlert.status === "warning") {
+    parsedResult.languageAlert = deterministicLangAlert;
+  } else if (aiHasValidLangAlert) {
+    parsedResult.languageAlert = {
+      status: "warning",
+      detectedLanguages: aiLang.detectedLanguages.map((x: any) => String(x).trim()).filter(Boolean),
+      evidenceQuotes: Array.isArray(aiLang.evidenceQuotes)
+        ? aiLang.evidenceQuotes.map((x: any) => String(x).trim()).filter(Boolean).slice(0, 3)
+        : [],
+      summary: String(aiLang.summary || "").trim(),
+    };
+  } else {
+    parsedResult.languageAlert = { status: "none", detectedLanguages: [], evidenceQuotes: [], summary: "" };
+  }
 
   return {
     success: true,

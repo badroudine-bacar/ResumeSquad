@@ -10,6 +10,7 @@ import {
 } from "./data/radarOffers";
 import { UserJobPreferences } from "./data/userPreferences";
 import AbroadJobBoardsView from "./components/AbroadJobBoardsView";
+import { detectForeignLanguageRequirement, LanguageAlertResult } from "./utils/languageDetector";
 
 export type ApplicationStatus = "en_attente" | "entretien" | "offre" | "refus" | "a_finaliser_manuellement";
 
@@ -207,6 +208,8 @@ export default function Home() {
   });
   const [checkedAttachments, setCheckedAttachments] = useState<Record<string, boolean>>({});
   const [copiedDirectEmail, setCopiedDirectEmail] = useState(false);
+  const [aiLanguageAlert, setAiLanguageAlert] = useState<LanguageAlertResult | null>(null);
+  const [dismissedLangAlert, setDismissedLangAlert] = useState(false);
   const [coverLetter, setCoverLetter] = useState<string>(DEFAULT_COVER_LETTER);
   const [copyLetterSuccess, setCopyLetterSuccess] = useState(false);
 
@@ -1000,6 +1003,12 @@ Profil requis :
           setDirectEmail(data.directEmail);
           setCheckedAttachments({});
           setCopiedDirectEmail(false);
+        }
+        if (data.languageAlert && data.languageAlert.status !== "none") {
+          setAiLanguageAlert(data.languageAlert);
+          setDismissedLangAlert(false);
+        } else {
+          setAiLanguageAlert(null);
         }
 
         setIsLetterOutdated(false);
@@ -2036,6 +2045,19 @@ ${formattedParagraphs}
   const printSummary = printVersion?.tailoredSummary || tailoredSummary;
   const printBullets = printVersion?.projectBullets && printVersion.projectBullets.length > 0 ? printVersion.projectBullets : projectBullets;
 
+  // Détection instantanée (0 ms) dès que l'utilisateur colle l'offre dans "Texte de l'offre d'emploi"
+  const liveLanguageAlert = detectForeignLanguageRequirement(`${jobTitle}\n${jobText}`);
+  const activeLanguageAlert: LanguageAlertResult =
+    liveLanguageAlert.status === "required"
+      ? liveLanguageAlert
+      : aiLanguageAlert && aiLanguageAlert.status === "required"
+      ? aiLanguageAlert
+      : liveLanguageAlert.status === "warning"
+      ? liveLanguageAlert
+      : aiLanguageAlert && aiLanguageAlert.status === "warning"
+      ? aiLanguageAlert
+      : { status: "none", detectedLanguages: [], evidenceQuotes: [], summary: "" };
+
   return (
     <main className="max-w-7xl mx-auto p-4 md:p-8 space-y-6">
       {/* Toast de confirmation de vote / apprentissage actif */}
@@ -2285,11 +2307,60 @@ ${formattedParagraphs}
                       const val = e.target.value;
                       setJobText(val);
                       setIsLetterOutdated(true);
+                      setDismissedLangAlert(false);
+                      setAiLanguageAlert(null);
                       autoDetectCompanyAndTitleFromText(val);
                     }}
                     placeholder="Collez ici l'intégralité du texte de l'annonce ou la description des missions..."
                     className="w-full text-xs p-3 rounded-xl bg-[#09090b] border border-[#27272a] text-white font-mono leading-relaxed focus:outline-none focus:border-blue-500 transition resize-y"
                   />
+
+                  {/* ALERTE INSTANTANÉE LANGUE ÉTRANGÈRE (dès le collage, avant même d'appeler l'IA) */}
+                  {activeLanguageAlert.status !== "none" && !dismissedLangAlert && (
+                    <div
+                      className={`mt-2.5 p-3 rounded-xl border-2 text-xs space-y-2 ${
+                        activeLanguageAlert.status === "required"
+                          ? "bg-red-950/50 border-red-500/60 text-red-200"
+                          : "bg-amber-950/40 border-amber-500/45 text-amber-200"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="font-bold flex items-center gap-1.5">
+                          <span>{activeLanguageAlert.status === "required" ? "⛔" : "⚠️"}</span>
+                          <span>
+                            {activeLanguageAlert.status === "required"
+                              ? `Langue obligatoire détectée : ${activeLanguageAlert.detectedLanguages.join(", ")}`
+                              : `Mention de langue à vérifier : ${activeLanguageAlert.detectedLanguages.join(", ")}`}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setDismissedLangAlert(true)}
+                          className="text-[11px] opacity-75 hover:opacity-100 px-1 font-bold"
+                          title="Masquer cette alerte"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                      <p className="text-[11px] leading-relaxed opacity-90">{activeLanguageAlert.summary}</p>
+                      {activeLanguageAlert.evidenceQuotes.length > 0 && (
+                        <div className="space-y-1">
+                          {activeLanguageAlert.evidenceQuotes.map((q, idx) => (
+                            <blockquote
+                              key={idx}
+                              className={`border-l-2 pl-2.5 py-0.5 text-[11px] font-mono italic ${
+                                activeLanguageAlert.status === "required"
+                                  ? "border-red-400 text-red-100 bg-red-950/60 rounded-r-md"
+                                  : "border-amber-400 text-amber-100 bg-amber-950/60 rounded-r-md"
+                              }`}
+                            >
+                              &ldquo;{q}&rdquo;
+                            </blockquote>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Détection automatique si l'utilisateur colle une URL dans le texte */}
@@ -2525,6 +2596,52 @@ ${formattedParagraphs}
                 <div className="p-2 rounded-lg bg-emerald-950/60 border border-emerald-500/20 text-[11px] text-emerald-100 italic font-mono">
                   🔍 Extrait de l&apos;annonce : &ldquo;{remoteEvidenceQuote}&rdquo;
                 </div>
+              </div>
+            )}
+
+            {/* ALERTE LANGUE ÉTRANGÈRE DÉTECTÉE (Côté Résultats) */}
+            {activeLanguageAlert.status !== "none" && !dismissedLangAlert && (
+              <div
+                className={`p-4 rounded-2xl border-2 space-y-2 shadow-lg ${
+                  activeLanguageAlert.status === "required"
+                    ? "bg-red-500/10 border-red-500/50 text-red-200"
+                    : "bg-amber-500/10 border-amber-500/40 text-amber-200"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className={`flex items-center gap-2 font-bold text-sm ${activeLanguageAlert.status === "required" ? "text-red-400" : "text-amber-400"}`}>
+                    <span className="text-lg">{activeLanguageAlert.status === "required" ? "⛔" : "⚠️"}</span>
+                    <span>
+                      {activeLanguageAlert.status === "required"
+                        ? `Alerte Langue Obligatoire : ${activeLanguageAlert.detectedLanguages.join(", ")}`
+                        : `Langue à vérifier : ${activeLanguageAlert.detectedLanguages.join(", ")}`}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setDismissedLangAlert(true)}
+                    className="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-semibold transition"
+                  >
+                    ✕ Ignorer
+                  </button>
+                </div>
+                <p className="text-xs leading-relaxed">{activeLanguageAlert.summary}</p>
+                {activeLanguageAlert.evidenceQuotes.length > 0 && (
+                  <div className="space-y-1">
+                    {activeLanguageAlert.evidenceQuotes.map((q, idx) => (
+                      <blockquote
+                        key={idx}
+                        className={`border-l-2 pl-3 py-1 italic text-xs font-mono ${
+                          activeLanguageAlert.status === "required"
+                            ? "border-red-400 text-red-100 bg-red-950/60 rounded-r-lg"
+                            : "border-amber-400 text-amber-100 bg-amber-950/60 rounded-r-lg"
+                        }`}
+                      >
+                        &ldquo;{q}&rdquo;
+                      </blockquote>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
