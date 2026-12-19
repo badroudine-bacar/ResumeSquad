@@ -335,13 +335,36 @@ def is_relevant_tech_role(title: str = "", desc: str = "") -> Tuple[bool, str]:
         (r"\binternships\s+in\s+bali\b", "Agence de placement Bali"),
     ]
 
-    # Signaux explicites d'un rôle d'ingénierie logicielle / IA / Data dans le titre
+    # Exclusions strictes Cybersécurité hors périmètre (Offensive / SOC Tier 1-2 / GRC / Admin Réseau pur)
+    cyber_out_of_scope_title = [
+        (r"\bpentest\w*\b|\bpenetration\s+test\w*\b", "Pentest / Penetration Testing (hors périmètre)"),
+        (r"\bred\s+team\w*\b|\boffensive\s+security\b", "Red Team / Offensive Security (hors périmètre)"),
+        (r"\breverse\s+engineering\b|\bmalware\s+analy\w*\b", "Reverse Engineering / Malware Analysis (hors périmètre)"),
+        (r"\bsoc\s+analyst\b|\bsecurity\s+operations\s+center\s+analyst\b|\btier\s*[12]\s+soc\b|\bsoc\s+tier\s*[12]\b", "SOC Analyst Tier 1/2 (hors périmètre)"),
+        (r"\bgrc\b|\biso\s*27001\b|\bgovernance,?\s+risk\s+(?:&|and)\s+compliance\b", "GRC / Audit ISO 27001 (hors périmètre)"),
+        (r"\bactive\s+directory\b|\bnetwork\s+admin\w*\b|\badministrat(?:eur|ion)\s+r[ée]seau\b", "Active Directory / Administration réseau pure (hors périmètre)"),
+    ]
+    for pat, label in cyber_out_of_scope_title:
+        if re.search(pat, t):
+            return False, label
+
+    # Signaux explicites d'un rôle d'ingénierie logicielle / IA / Data / Cyber hybride (AI Sec, AppSec, DevSecOps, Fraud/Anomaly)
     explicit_eng_title_pat = (
         r"\b(?:software|developer|d[ée]veloppeur|engineer|ing[ée]nieur|full[\s-]?stack|back[\s-]?end|front[\s-]?end|"
-        r"ai\b|machine\s+learning|deep\s+learning|computer\s+vision|mlops|devops|cloud|data\s+scien\w*|data\s+engineer|"
-        r"python|c#|java\b|typescript|react|next\.?js|node\.?js|quantitative|quant\b|sdet|qa\s+automation)\b"
+        r"ai\b|machine\s+learning|deep\s+learning|computer\s+vision|mlops|devops|devsecops|appsec|application\s+security|"
+        r"cloud\s+security|ai\s+security|llm\s+security|ml\s+security|cyber\s+ai|fraud|anomaly|threat\s+detection|"
+        r"cloud|data\s+scien\w*|data\s+engineer|python|c#|java\b|typescript|react|next\.?js|node\.?js|quantitative|quant\b|sdet|qa\s+automation)\b"
     )
     has_explicit_eng_title = bool(re.search(explicit_eng_title_pat, t))
+
+    # Rejet des postes SOC/SIEM ou GRC/ISO 27001 déguisés sous un titre cyber générique (sans dimension IA/Dev/AppSec/DevSecOps)
+    desc_l = (desc or "")[:2500].lower()
+    if desc_l and not re.search(r"\b(?:ai\s+security|llm\s+security|ml\s+security|devsecops|appsec|application\s+security|fraud|anomaly|deepfake|machine\s+learning|software\s+engineer|developer)\b", t):
+        if re.search(r"\b(?:soc\s+tier\s*[12]|tier\s*[12]\s+soc|soc\s+analyst)\b", desc_l) and re.search(r"\b(?:siem|splunk|qradar)\b", desc_l):
+            return False, "SOC Analyst / SIEM (Splunk/QRadar requis — hors périmètre)"
+        if re.search(r"\b(?:iso\s*27001|grc)\b", desc_l) and re.search(r"\b(?:audit|compliance|gouvernance)\b", desc_l) and not re.search(r"\b(?:python|pytorch|docker|fastapi|ci/cd|machine\s+learning)\b", desc_l):
+            return False, "GRC / Audit ISO 27001 (hors périmètre)"
+
     hard_non_tech_labels = {
         "Support Client / Customer Success", "Support Client", "Ressources Humaines",
         "Apprentissage lycée allemand (Ausbildung)", "UX Research (non technique)",
@@ -351,17 +374,21 @@ def is_relevant_tech_role(title: str = "", desc: str = "") -> Tuple[bool, str]:
 
     for pat, label in non_tech_blacklist:
         if re.search(pat, t):
-            # Ne jamais écarter un vrai poste dev/IA/Data dans la Fintech, Finance, LegalTech, SupplyChainTech, etc.
+            # Ne jamais écarter un vrai poste dev/IA/Data/AppSec/DevSecOps dans la Fintech, Finance, LegalTech, etc.
             if has_explicit_eng_title and label not in hard_non_tech_labels:
                 continue
             return False, label
 
-    # Vérification qu'il s'agit bien d'un rôle technique Ingénieur Informatique (IA, ML, Dev, Full Stack, Mobile, Cloud, Data, Systèmes)
+    # Vérification qu'il s'agit bien d'un rôle technique Ingénieur Informatique (IA, ML, Dev, Full Stack, Cloud, Data, Cyber hybride)
     tech_signals = [
         "ai", "artificial intelligence", "intelligence artificielle", "agentic", "llm", "rag",
         "machine learning", "deep learning", "computer vision", "machine vision", "nlp",
-        "pytorch", "tensorflow", "python", "data scien", "data engineer", "data analy",
-        "mlops", "cloud", "devops", "software", "developer", "développeur", "developpeur",
+        "pytorch", "tensorflow", "onnx", "python", "data scien", "data engineer", "data analy",
+        "mlops", "cloud", "devops", "devsecops", "appsec", "application security", "cloud security",
+        "ai security", "llm security", "ml security", "prompt injection", "rag security",
+        "anomaly detection", "drift detection", "deepfake detection", "fraud detection", "threat detection",
+        "jwt", "authentication", "pdo",
+        "software", "developer", "développeur", "developpeur",
         "full stack", "full-stack", "fullstack", "backend", "back-end", "frontend", "front-end",
         "web", "mobile", "flutter", "dart", "android", "ios", "computer science", "informatique",
         "java", "c++", "c#", ".net", "typescript", "javascript", "react", "angular", "vue",

@@ -167,6 +167,21 @@ const ABROAD_JOB_BOARDS: AbroadJobBoard[] = [
     tags: ["ats", "lever", "xray", "google", "scaleups"],
   },
   {
+    id: "xray-ai-security-devsecops",
+    name: "X-Ray AI Security / AppSec / DevSecOps / Fraud (ATS Direct)",
+    category: "ats_xray",
+    region: "Europe (14 derniers jours)",
+    priority: "p1",
+    recommendedCv: "AI / ML / MLOps EN",
+    whyItWorks:
+      "Cible directement les stages hybrides IA + Logiciel + Sécurité (AI/LLM Security, Fraud & Anomaly Detection, DevSecOps, AppSec dev) sur Greenhouse, Ashby et Lever — niche très peu saturée qui matche PhaseGuard + MLOps Churn.",
+    tip: "Ignore les offres Pentest/Red Team/SOC/GRC et mets en avant PhaseGuard (deepfake forensics), Evidently AI drift detection, Docker/CI et JWT/Stripe.",
+    primaryUrl:
+      "https://www.google.com/search?q=%28site%3Aboards.greenhouse.io+OR+site%3Ajobs.ashbyhq.com+OR+site%3Ajobs.lever.co%29+%28%22AI+Security%22+OR+%22LLM+Security%22+OR+%22Fraud+Detection%22+OR+%22Anomaly+Detection%22+OR+%22Threat+Detection%22+OR+%22DevSecOps%22+OR+%22Application+Security%22+OR+%22AppSec%22+OR+%22Cloud+Security%22%29+%28%22Intern%22+OR+%22Internship%22%29+%28Europe+OR+Germany+OR+Netherlands+OR+Switzerland+OR+Belgium+OR+Luxembourg+OR+UK+OR+Ireland+OR+Spain+OR+Remote%29+-pentest+-%22red+team%22+-grc&tbs=qdr%3Aw2",
+    primaryLabel: "AI Sec / AppSec / DevSecOps (14j)",
+    tags: ["ats", "ai-security", "llm-security", "devsecops", "appsec", "fraud", "anomaly", "xray"],
+  },
+  {
     id: "xray-smartrecruiters-workable",
     name: "X-Ray Workable & SmartRecruiters",
     category: "ats_xray",

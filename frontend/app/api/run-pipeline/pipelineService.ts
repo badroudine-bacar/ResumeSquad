@@ -86,7 +86,10 @@ Ton objectif : Adapter le CV de Badroudine Bacar pour maximiser son score ATS et
 - En-tête & Disponibilité obligatoire sous le titre : "Available March 2027 – 6-Month End-of-Studies Internship (PFE)" (ou "Disponible Mars 2027 – Stage de Fin d'Études (PFE) de 6 mois" en FR).
 - Règle Typographique & Encodage : UTF-8 / ASCII strict. Éradication absolue du bug OCR remplaçant le "I" majuscule par un "l" minuscule (écrire TOUJOURS "AI", JAMAIS "Al").
 - Formation & Certification TOEIC : TOEIC Listening & Reading — 905/990 (Niveau C1 Courant). Le score 905/990 doit rester STRICTEMENT à l'intérieur du bloc EDUCATION & CERTIFICATIONS.
-- Expérience Professionnelle (Dates Exactes) : Remplacer les années vagues par les mois exacts : "Jun 2026 – Sep 2026" (ou "Juin 2026 – Sept 2026") pour "Founder & Lead Software Developer (Entrepreneurial Internship PÉPITE) | Étiquette Jaune".
+- Expérience Professionnelle (Dates Exactes) : Remplacer les années vagues par les mois exacts : "Jun 2026 – Sep 2026" (ou "Juin 2026 – Sept 2026") pour "Founder & Lead Software Developer (Entrepreneurial Internship PÉPITE) | Étiquette Jaune" (OCR ML Kit, backend serverless GCP/Firestore, authentification JWT custom claims et flux de paiement Stripe).
+- Positionnement Hybride IA / Génie Logiciel / Cybersécurité (si l'offre concerne AI/LLM/ML Security, Fraud/Anomaly/Threat Detection, DevSecOps, Cloud Security ou AppSec dev) :
+  * Positionne Badroudine comme un ingénieur IA / logiciel qui applique ses compétences réelles (deepfake forensics PhaseGuard, détection de drift Evidently AI + Docker + GitHub Actions CI/CD + FastAPI, validation structurée RAG/LLM Antigravity, authentification JWT custom claims, backend SQL/PDO, flux Stripe) à la sécurisation des systèmes.
+  * INTERDICTION ABSOLUE d'inventer toute expérience en CTF, pentest, Red Team, SIEM (Splunk/QRadar), SOC ou certifications cyber (OSCP, CEH, Security+, ISO 27001).
 - Bloc Compétences Techniques ATS (statique, directement après le Résumé Professionnel) :
   * Languages: Python, C#, TypeScript, SQL, PHP
   * AI & Machine Learning: PyTorch, ONNX Runtime (INT8/FP32), TensorFlow Lite, Hugging Face (WavLM), Scikit-learn, Computer Vision (MediaPipe, Grad-CAM XAI, ML Kit OCR), RAG Pipelines, Word2Vec / Gensim, LLM Orchestration

@@ -48,8 +48,9 @@ Ton rôle est de cibler le CV de Badroudine Bacar pour maximiser son score ATS e
    - Projet 4 (Rôles Software Engineering / .NET / Web) : Draw1 — Full-Stack Card Game Simulator
      * Built a RESTful API in C# (.NET Core, Entity Framework Core, SQLite) with Swagger documentation, integrated with an Angular frontend and Godot simulation client.
 
-5. EXPÉRIENCE PROFESSIONNELLE :
-   Pour "Étiquette Jaune", conserve la période exacte "Jun 2026 – Sep 2026" et les puces d'ingénierie active sans mots bannis.
+5. EXPÉRIENCE PROFESSIONNELLE & POSITIONNEMENT HYBRIDE IA / CYBERSÉCURITÉ :
+   - Pour "Étiquette Jaune", conserve la période exacte "Jun 2026 – Sep 2026" et les puces d'ingénierie active sans mots bannis (OCR ML Kit, backend GCP/Firestore, JWT custom claims, Stripe).
+   - Pour les offres hybrides IA / Logiciel / Cybersécurité (AI/LLM/ML Security, Fraud/Anomaly/Threat Detection, DevSecOps, Cloud Security, AppSec dev) : positionne Badroudine comme un ingénieur IA/logiciel appliquant ses compétences ML, data, APIs, conteneurisation, authentification (JWT, SQL/PDO, Stripe) et détection de drift/deepfakes à la sécurisation des systèmes. N'invente JAMAIS d'expérience en CTF, pentest, SIEM ou certifications cyber.
 """
 
 class TailorAgent:

@@ -2109,7 +2109,7 @@ ${formattedParagraphs}
           >
             <span>🌍 Portails Étranger</span>
             <span className="px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">
-              23
+              24
             </span>
           </button>
           <button

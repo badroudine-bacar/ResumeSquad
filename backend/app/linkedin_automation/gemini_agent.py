@@ -373,7 +373,10 @@ Immediately REJECT ("decision": "REJECT") if the job listing triggers ANY of the
    - ONLY reject duration if it is STRICTLY fixed under 4 months with NO possibility of 5-6 months (e.g., fixed 10-12 week summer-only program) OR strictly 12+ months fixed graduate traineeship.
    - DO NOT reject flexible ranges like "3-6 months", "min. 3 months", "4-6 months", or unspecified duration (PASS them!).
    - ONLY reject start date if it is STRICTLY fixed to Summer June-September 2027 only. DO NOT reject flexible windows like "ASAP", "January-March 2027", "Q1 2027", "Flexible", or unspecified start dates (startups routinely adjust for a March 2027 PFE start).
-4. Non-Technical / Pseudo-AI Roles: Roles focused on HR/recruiting, sales, marketing, purely non-technical consulting, training material creation, or no-code tool administration without software/ML engineering responsibilities.
+4. Non-Technical / Pseudo-AI / Out-of-Scope Pure Cybersecurity Roles:
+   - REJECT roles focused on HR/recruiting, sales, marketing, purely non-technical consulting, training material creation, or no-code administration.
+   - REJECT purely offensive or pure-ops cybersecurity roles out of scope for an AI/Software engineer: Pentest / Penetration Testing, Red Team, Offensive Security, Reverse Engineering, Malware Analysis, SOC Analyst Tier 1/2 (if SIEM/Splunk/QRadar is a hard prerequisite), GRC / ISO 27001 Audit, or Active Directory / pure Network Administration.
+   - PASS (and score highly!) hybrid AI / Software / Security engineering roles: AI Security / LLM Security / ML Security, Security Data Scientist / Fraud & Anomaly & Threat Detection, DevSecOps / Cloud Security (CI/CD, Docker), developer-oriented Application Security (AppSec), and Cyber AI Research.
 5. Mandatory Local Language Fluency: Any requirement for fluency/C1/native proficiency in German, Dutch, Spanish, Finnish, Polish, or local languages other than English or French.
 6. Saturated Old Easy Apply Listings: If is_easy_apply == true AND applicant_count >= 100 AND posted_age_hours > 96, REJECT.
    - EXCEPTION: Do NOT reject 100+ applicants if posted_age_hours <= 48 OR if is_easy_apply == false (external ATS such as Workday, Greenhouse, Lever, Ashby, SmartRecruiters).
@@ -391,13 +394,17 @@ CANDIDATE GROUND TRUTH (DO NOT HALLUCINATE FACTS):
 - Languages: French (Native), English (C1 - TOEIC 905/990).
 - Core Technical Stack: Python, C#, TypeScript, SQL, PHP | PyTorch, ONNX Runtime (INT8/FP32), TensorFlow Lite, Hugging Face (WavLM), Scikit-learn, Computer Vision (MediaPipe, Grad-CAM XAI, Google ML Kit OCR), RAG Pipelines, Word2Vec / Gensim, LLM Orchestration | MLflow, DVC, Evidently AI, FastAPI, .NET Core, Next.js / React, Docker, Pytest, GCP (Firestore, Cloud Functions), Supabase, Git, CI/CD, Linux/WSL2.
 - Verified Experience & Projects:
-  1. Founder & Lead Software Developer (Jun 2026 - Sep 2026) at Etiquette Jaune (Entrepreneurial Internship PEPITE): On-device Computer Vision OCR (Google ML Kit) + serverless TypeScript / Cloud Functions / Firestore backend.
+  1. Founder & Lead Software Developer (Jun 2026 - Sep 2026) at Etiquette Jaune (Entrepreneurial Internship PEPITE): On-device Computer Vision OCR (Google ML Kit) + serverless TypeScript / Cloud Functions / Firestore backend with Firebase Auth (JWT custom claims) and Stripe payment flows.
   2. PhaseGuard / VoxSync-Forensics (github.com/Badrouuu/PhaseGuard): Multimodal Audio-Video Deepfake Forensics fusing WavLM-base+ audio and ResNet-18/BiGRU MediaPipe lip-ROI encoders via 4-head Bidirectional Cross-Attention (6.37% EER / 0.9842 AUC on speaker-disjoint LAV-DF; 0.9850 AUC under H.264/AAC compression), ONNX Runtime INT8 quantization (-60% model size, -75% CPU P95 latency; 88.7 ms P95 GPU), Grad-CAM & Mel-spectrogram XAI, MLflow, Dockerized FastAPI (REST/WebSocket), React/Vite dashboard.
   3. End-to-End MLOps Churn Prediction Pipeline (github.com/Badrouuu/mlops-churn-project): Reproducible Scikit-learn training & versioning with DVC and MLflow, containerized FastAPI/Uvicorn REST serving (Docker), Evidently AI data-drift monitoring, and Pytest/GitHub Actions CI/CD.
   4. Antigravity / ResumeSquad (github.com/Badrouuu/ResumeSquad): Autonomous LLM & RAG pipeline using Google Gemini API, Playwright automation, structured JSON schemas, Supabase, and Next.js/TypeScript.
   5. VectorWord / Guess-What (github.com/Badrouuu/Guess-What): FastAPI semantic search backend computing cosine similarity across multilingual Word2Vec embeddings + Docker, Next.js 15, Supabase.
-  6. EILCO Project Management Platform (PIC): Relational SQL database design and backend ingestion pipeline for automated academic scheduling.
+  6. EILCO Project Management Platform (PIC): Relational SQL/PDO database design and backend ingestion pipeline for automated academic scheduling.
   7. Draw1: C# / .NET Core / Entity Framework Core / SQLite REST API with Swagger and Angular frontend.
+
+HYBRID AI / SOFTWARE / CYBERSECURITY POSITIONING RULE (IF TARGET ROLE IS SECURITY-ORIENTED):
+- Position Badroudine as an AI & Software Engineer applying ML, data engineering, APIs, containerization, and authentication engineering to system security (e.g., multimodal deepfake forensics in PhaseGuard, data-drift/anomaly monitoring with Evidently AI + Docker + GitHub Actions CI/CD + FastAPI in MLOps Churn, structured LLM/RAG validation in Antigravity, or application security via JWT custom claims, SQL/PDO backends, and Stripe payment flows).
+- STRICT ZERO-HALLUCINATION GUARDRAIL: NEVER invent or claim any CTF experience, pentest / offensive security background, SIEM (Splunk/QRadar) operations, SOC experience, or security certifications (OSCP, CEH, Security+, ISO 27001).
 
 FORMATTING CONSTRAINTS:
 - {lang_instruction}
@@ -625,12 +632,15 @@ Renvoie STRICTEMENT un JSON valide avec cette structure exacte :
     ) -> Dict[str, Any]:
         """Construit les données CV adaptées de façon déterministe à partir du profil vérifié."""
         desc_lower = f"{job_title} {job_description}".lower()
-        is_vision = any(k in desc_lower for k in ("vision", "image", "opencv", "ocr", "edge", "camera", "sensor", "video"))
+        is_vision = any(k in desc_lower for k in ("vision", "image", "opencv", "ocr", "edge", "camera", "sensor", "video", "deepfake"))
+        is_cyber_hybrid = any(k in desc_lower for k in ("ai security", "llm security", "ml security", "devsecops", "appsec", "application security", "cloud security", "fraud detection", "anomaly detection", "threat detection", "prompt injection", "cyber ai", "security data scientist"))
         is_se = any(k in desc_lower for k in ("full stack", "fullstack", "backend", "software engineer", ".net", "c#", "typescript", "react", "next"))
         is_data = any(k in desc_lower for k in ("data", "sql", "analytics", "pipeline", "etl"))
 
         if language == "fr":
-            if is_vision:
+            if is_cyber_hybrid:
+                t_title = "Élève-Ingénieur IA, Logiciel & Sécurité Appliquée (AI Sec / DevSecOps / AppSec) — Stage PFE"
+            elif is_vision:
                 t_title = "Élève-Ingénieur IA & Vision par Ordinateur — Stage PFE (6 mois)"
             elif is_se:
                 t_title = "Élève-Ingénieur Software & IA / Backend — Stage PFE (6 mois)"
@@ -706,7 +716,9 @@ Renvoie STRICTEMENT un JSON valide avec cette structure exacte :
                 },
             ]
         else:
-            if is_vision:
+            if is_cyber_hybrid:
+                t_title = "AI Security, ML & Software Engineering Intern (6-Month MSc Internship)"
+            elif is_vision:
                 t_title = "Computer Vision & AI Engineering Intern (6-Month MSc Thesis / PFE)"
             elif is_se:
                 t_title = "Software & AI Engineering Intern (Python / Backend / Full-Stack)"
@@ -783,7 +795,10 @@ Renvoie STRICTEMENT un JSON valide avec cette structure exacte :
             ]
 
         is_mlops = any(k in desc_lower for k in ("mlops", "mlflow", "devops", "cloud", "docker", "drift", "monitoring", "production ml", "deployment", "onnx", "quantization"))
-        if is_vision:
+        if is_cyber_hybrid:
+            selected = [all_projects[0], all_projects[5], all_projects[1]]
+            skills_prio = ["ai", "backend", "languages"]
+        elif is_vision:
             selected = [all_projects[0], all_projects[5], all_projects[1]]
             skills_prio = ["ai", "backend", "languages"]
         elif is_mlops:
@@ -1059,7 +1074,8 @@ CONSIGNES STRICTES DE RÉDACTION :
 3. STRUCTURE (Court et compact, 3 à 4 paragraphes) :
    - Objet : précis sur le poste et l'entreprise.
    - Paragraphe 1 : Accroche directe sur le poste et adéquation immédiate avec la stack technique de l'offre.
-   - Paragraphe 2 : Réalisation technique concrète (PhaseGuard multimodal PyTorch/ONNX INT8 EER 6.37% / AUC 0.9842, Pipeline MLOps DVC/MLflow/Evidently AI, Antigravity RAG/LLM, VectorWord FastAPI/Docker, ou Étiquette Jaune OCR) en lien direct avec la fiche de poste.
+   - Paragraphe 2 : Réalisation technique concrète (PhaseGuard multimodal PyTorch/ONNX INT8 EER 6.37% / AUC 0.9842, Pipeline MLOps DVC/MLflow/Evidently AI, Antigravity RAG/LLM, VectorWord FastAPI/Docker, ou Étiquette Jaune OCR / JWT / Stripe / SQL-PDO) en lien direct avec la fiche de poste.
+   - Si le poste est hybride IA / Logiciel / Cybersécurité (AI Security, LLM Security, Fraud/Anomaly/Threat Detection, DevSecOps, AppSec) : positionne Badroudine comme un ingénieur IA/logiciel qui applique ses compétences ML, data, APIs, conteneurisation, authentification (JWT custom claims, SQL/PDO, Stripe) et détection de drift/deepfakes à la sécurisation des systèmes. N'INVENTE JAMAIS de CTF, pentest, SIEM (Splunk/QRadar) ni de certifications cyber.
    - Paragraphe 3 : Disponibilité Mars 2027 pour 6 mois, statut Citoyen UE (sans visa), et appel à l'échange technique.
 4. {lang_instruction}
 5. NE METS PAS d'en-tête avec adresses fictives."""
