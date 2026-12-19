@@ -40,61 +40,33 @@ Profil recherché :
 - Solides compétences en Python, PyTorch, calcul vectoriel (NumPy) et APIs REST (FastAPI).
 - Connaissance des technologies d'embeddings (Word2Vec, Sentence-Transformers) appréciée.`;
 
-const DEFAULT_COVER_LETTER_FR = `Badroudine Bacar
-Élève-Ingénieur en Informatique - Spécialité Intelligence Artificielle (Bac+5 / ING3)
-EILCO (École d'Ingénieurs du Littoral Côte d'Opale)
-Email : badroudinebacar@gmail.com | Tél : +33 7 67 56 07 86
-LinkedIn : linkedin.com/in/badroudine-bacar | GitHub : github.com/Badrouuu
+const DEFAULT_COVER_LETTER_FR = `Madame, Monsieur,
 
-À l'attention de l'équipe Recrutement Tech
-[Entreprise Ciblée]
+Je vous adresse ma candidature pour le stage de fin d'études d'Ingénieur IA & Logiciel dès mars 2027 au sein de votre équipe. Élève-ingénieur en dernière année d'Informatique et Intelligence Artificielle à l'EILCO, je souhaite apporter une approche pragmatique de l'ingénierie logicielle, des données et du Machine Learning à vos systèmes en production.
 
-Objet : Candidature - Stage de fin d'études PFE (6 mois) : Ingénieur AI / Machine Learning (dès Mars 2027)
+Mes projets récents m'ont donné des habitudes d'ingénierie directement transférables sur le terrain. Avec PhaseGuard, j'ai conçu un système multimodal audio-vidéo sous PyTorch quantifié en ONNX INT8 et servi via FastAPI et Docker, tout en mettant en place des pipelines MLOps reproductibles avec MLflow, DVC, Evidently AI et GitHub Actions. Travailler sur ces services, ainsi que sur des backends SQL, des flux d'authentification et l'orchestration de LLMs, m'a appris à tester proprement, lire les logs avec rigueur et livrer du code maintenable sous Linux.
 
-Madame, Monsieur,
+Ce qui m'attire particulièrement dans ce poste, c'est de travailler sur des systèmes réels à enjeux plutôt que sur des prototypes isolés. Je suis motivé pour mettre mon socle technique au service de vos projets et progresser au contact de votre équipe.
 
-Actuellement en dernière année de cycle ingénieur à l'EILCO (spécialisation Intelligence Artificielle & Data Science) après un parcours en Classes Préparatoires (CPGE TSI), je vous soumets ma candidature pour le stage de fin d'études de 6 mois d'Ingénieur AI / Machine Learning, disponible dès mars 2027.
+Je suis disponible pour un stage de 6 mois à partir de mars 2027 et pleinement mobile en Europe. Je vous remercie pour votre temps et votre considération.
 
-Vos défis technologiques et vos projets au cœur de l'intelligence artificielle appliquée répondent précisément à mes aspirations techniques. Concevoir des systèmes d'IA robustes, capables de traiter des flux de données complexes avec une latence maîtrisée, constitue le cœur de mes travaux récents.
+Cordialement,
+Badroudine Bacar
+badroudinebacar@gmail.com | +33 7 67 56 07 86 | linkedin.com/in/badroudine-bacar | github.com/Badrouuu`;
 
-Sur le plan technique, mes réalisations répondent directement à vos exigences. Avec PhaseGuard (VoxSync-Forensics), j'ai conçu un système multimodal audio-vidéo (WavLM-base+, ResNet-18 + BiGRU et Cross-Attention bidirectionnelle) atteignant 6,37 % d'EER / 0,9842 d'AUC sur LAV-DF en split speaker-disjoint, quantifié en ONNX INT8 (-60 % de taille, -75 % de latence P95 CPU) et déployé sous FastAPI, Docker et MLflow avec explicabilité Grad-CAM. En parallèle, j'ai développé un pipeline MLOps complet (DVC, MLflow, Evidently AI) ainsi que le pipeline RAG/LLM Antigravity sous schémas JSON stricts. Cette expérience concrète en Deep Learning, vision par ordinateur et industrialisation me permettra d'être opérationnel dès le premier jour.
+const DEFAULT_COVER_LETTER_EN = `Dear Hiring Team,
 
-Doté d'une solide formation mathématique acquise en CPGE et certifié au niveau C1 en anglais professionnel (TOEIC 905/990), je suis parfaitement préparé pour collaborer au sein d'équipes techniques pluridisciplinaires et internationales.
+I am applying for the AI & Software Engineering Internship starting in March 2027. As a final-year engineering student in Computer Science and AI at EILCO, I am interested in bringing a practical software, ML, and data engineering mindset to your production systems.
 
-Pleinement mobile géographiquement pour intégrer vos locaux en présentiel ou selon un rythme hybride, je serais honoré d'échanger avec vous lors d'un entretien technique afin d'approfondir l'apport de mes compétences à vos objectifs.
+My recent projects have given me engineering habits that transfer directly to real production work. With PhaseGuard, I built a multimodal PyTorch model quantized to ONNX INT8 and served through Dockerized FastAPI, alongside reproducible MLOps pipelines using MLflow, DVC, Evidently AI for drift monitoring, and GitHub Actions CI/CD. Working on these systems, as well as on SQL backends, authentication flows, and LLM/RAG tooling, taught me how to debug critically, test cleanly, and work comfortably in Linux environments.
 
-Je vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations distinguées.
+What draws me to your team specifically is the opportunity to work on real systems in production rather than isolated prototypes. I am eager to build on my engineering background inside your team and contribute quickly to your technical roadmap.
 
-Badroudine Bacar`;
+I am available for a 6-month internship starting in March 2027 and ready to relocate across Europe (EU citizen, no visa required). Thank you for your time and consideration.
 
-const DEFAULT_COVER_LETTER_EN = `Badroudine Bacar
-Graduate Engineering Student - Artificial Intelligence & Data Science (MSc / Final Year)
-EILCO Graduate School of Engineering
-Email: badroudinebacar@gmail.com | Phone: +33 7 67 56 07 86
-LinkedIn: linkedin.com/in/badroudine-bacar | GitHub: github.com/Badrouuu
-
-To the Attention of the Tech Recruiting Team
-[Target Organization]
-
-Subject: Application - 6-Month End-of-Studies Internship (PFE): AI / Machine Learning Engineer (Starting March 2027)
-
-Dear Hiring Team,
-
-Currently in my final year of computer engineering at EILCO specializing in Artificial Intelligence and Data Science, following rigorous preparatory classes (CPGE TSI), I am writing to apply for the 6-month AI / Machine Learning Engineer internship starting in March 2027.
-
-Your pioneering technological focus and innovative initiatives in computational AI strongly resonate with my engineering goals. Building robust AI systems and scalable architectures capable of processing complex data streams with high reliability has been the central theme of my recent projects.
-
-On the technical side, my achievements directly align with your requirements. With PhaseGuard (VoxSync-Forensics), I engineered a multimodal audio-video deepfake forensics system combining WavLM-base+, ResNet-18/BiGRU lip-ROI encoders, and 4-head Bidirectional Cross-Attention, reaching 6.37% EER and 0.9842 AUC on speaker-disjoint LAV-DF (and 0.9850 AUC under H.264/AAC compression), quantized to ONNX Runtime INT8 (-60% model size, -75% CPU P95 latency) and deployed via Dockerized FastAPI, MLflow, and Grad-CAM XAI. I also built an end-to-end MLOps pipeline (DVC, MLflow, Evidently AI) and the Antigravity LLM/RAG orchestration platform. This hands-on experience in deep learning, computer vision, and production ML enables me to contribute to your engineering sprints from day one.
-
-Backed by the mathematical rigor of my preparatory training and fully certified at the CEFR C1 level in professional English (TOEIC 905/990), I thrive in international, collaborative environments solving complex engineering challenges.
-
-Fully mobile to relocate for an on-site or hybrid role, I would welcome the opportunity to discuss my background and how my skills can advance your engineering objectives during a technical interview.
-
-Thank you for your time and consideration.
-
-Sincerely,
-
-Badroudine Bacar`;
+Best regards,
+Badroudine Bacar
+badroudinebacar@gmail.com | +33 7 67 56 07 86 | linkedin.com/in/badroudine-bacar | github.com/Badrouuu`;
 
 const DEFAULT_COVER_LETTER = DEFAULT_COVER_LETTER_FR;
 

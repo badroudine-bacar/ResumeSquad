@@ -181,9 +181,18 @@ ${jobText.slice(0, 4500)}
   * "evidenceQuotes": tableau contenant la phrase EXACTE mot-à-mot tirée de l'offre.
   * "summary": courte phrase claire en français indiquant si c'est bloquant ou optionnel.
 
-=== LETTRE DE MOTIVATION (COVER LETTER) CIBLÉE ===
-- Style exécutif sobre, zéro boilerplate, AUCUN emoji ni logo.
-- 4 paragraphes percutants : Accroche & adéquation entreprise, réalisations concrètes chiffrées, rigueur CPGE TSI & diplôme EILCO, disponibilité mars 2027 (6 mois) et mobilité internationale.
+=== LETTRE DE MOTIVATION (COVER LETTER) CIBLÉE — FORMAT NATUREL & SOBRE (180-220 MOTS) ===
+Adopte STRICTEMENT cette structure humaine, directe et sans jargon IA (calquée sur un style sobre et honnête d'ingénieur) :
+- Pas d'en-tête administratif, pas de ligne "Objet :"/"Subject :", pas de puces, pas de gras Markdown (**), pas de tirets cadratins ("—"), pas de formules creuses ("pioneering", "honored", "thrilled", "passionate", "cutting-edge", "robust").
+- Salutation directe : "Dear Hiring Team," (EN) ou "Madame, Monsieur," (FR).
+- Paragraphe 1 (2 phrases) : Annonce directe du poste et de l'entreprise visés dès mars 2027 + présentation concise (final-year CS & AI engineering student at EILCO) et angle concret apporté à l'équipe.
+- Paragraphe 2 (3-4 phrases fluides, sans puces) : Ce que tes vrais projets (PhaseGuard multimodal/ONNX, MLOps Churn DVC/MLflow/Evidently AI/Docker/GitHub Actions, Antigravity RAG/LLM, VectorWord FastAPI/Next.js, Étiquette Jaune OCR/JWT/Stripe, PIC SQL/PDO) t'ont concrètement appris et qui se transfère directement au poste visé. Reste honnête et sobre (ne prétends jamais maîtriser un outil non vérifié).
+- Paragraphe 3 (2 phrases) : Ce qui t'attire spécifiquement chez cette entreprise ("What draws me to [Company] specifically is..." / "Ce qui m'attire particulièrement chez [Entreprise], c'est...") et les sujets précis de l'annonce sur lesquels tu veux progresser et contribuer.
+- Paragraphe 4 (2 phrases) : Disponibilité 6 mois dès mars 2027, prêt à relocaliser dans la ville/pays de l'offre (citoyen UE sans visa si pertinent), remerciement simple.
+- Signature propre exactement sur 3 lignes :
+  Best regards, (ou Cordialement,)
+  Badroudine Bacar
+  badroudinebacar@gmail.com | +33 7 67 56 07 86 | linkedin.com/in/badroudine-bacar | github.com/Badrouuu
 
 === MAIL DIRECT RECRUTEUR / FONDATEUR ("directEmail") ===
 En plus de la lettre formelle, génère un objet "directEmail" prêt à être envoyé par email :

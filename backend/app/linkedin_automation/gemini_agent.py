@@ -1068,17 +1068,21 @@ PROFIL DU CANDIDAT :
 - Statut : Citoyen de l'Union Européenne (aucun visa requis en UE) — TOEIC 905/990 (Niveau C1)
 - Disponibilité : Stage de Fin d'Études (6 mois) dès Mars 2027.
 
-CONSIGNES STRICTES DE RÉDACTION :
-1. FORMATAGE STRICT : N'UTILISE AUCUNE SYNTAXE MARKDOWN (**gras**, *italique*, # titres, `code`). Écris uniquement en texte brut propre.
-2. TON : Zéro bavardage, zéro flagornerie ("votre prestigieuse entreprise"), zéro formule creuse. Sois direct, concret, orienté résultats d'ingénierie.
-3. STRUCTURE (Court et compact, 3 à 4 paragraphes) :
-   - Objet : précis sur le poste et l'entreprise.
-   - Paragraphe 1 : Accroche directe sur le poste et adéquation immédiate avec la stack technique de l'offre.
-   - Paragraphe 2 : Réalisation technique concrète (PhaseGuard multimodal PyTorch/ONNX INT8 EER 6.37% / AUC 0.9842, Pipeline MLOps DVC/MLflow/Evidently AI, Antigravity RAG/LLM, VectorWord FastAPI/Docker, ou Étiquette Jaune OCR / JWT / Stripe / SQL-PDO) en lien direct avec la fiche de poste.
-   - Si le poste est hybride IA / Logiciel / Cybersécurité (AI Security, LLM Security, Fraud/Anomaly/Threat Detection, DevSecOps, AppSec) : positionne Badroudine comme un ingénieur IA/logiciel qui applique ses compétences ML, data, APIs, conteneurisation, authentification (JWT custom claims, SQL/PDO, Stripe) et détection de drift/deepfakes à la sécurisation des systèmes. N'INVENTE JAMAIS de CTF, pentest, SIEM (Splunk/QRadar) ni de certifications cyber.
-   - Paragraphe 3 : Disponibilité Mars 2027 pour 6 mois, statut Citoyen UE (sans visa), et appel à l'échange technique.
-4. {lang_instruction}
-5. NE METS PAS d'en-tête avec adresses fictives."""
+CONSIGNES STRICTES DE RÉDACTION (STYLE HUMAIN, SOBRE, 180-220 MOTS) :
+1. FORMATAGE STRICT : Texte brut uniquement. AUCUNE syntaxe Markdown (**gras**, *italique*, # titres, `code`), AUCUNE puce ("•", "- "), AUCUN tiret cadratin ("—"), AUCUN en-tête d'adresse ni ligne "Subject:"/"Objet:".
+2. TON : Honnête, direct, pragmatique, d'ingénieur à ingénieur. Zéro bavardage, zéro flagornerie ("prestigious", "pioneering", "thrilled", "passionate", "honored", "robust").
+3. STRUCTURE EXACTE (4 courts paragraphes fluides + signature) :
+   - Salutation : "Dear Hiring Team," (EN) ou "Madame, Monsieur," (FR).
+   - Paragraphe 1 (2 phrases) : "I am applying for the {job_title} at {company} starting in March 2027." + présentation brève (final-year engineering student in Computer Science and AI at EILCO) et l'état d'esprit concret (software, ML, data engineering) apporté à l'équipe.
+   - Paragraphe 2 (3-4 phrases fluides, sans puces) : Habitudes d'ingénierie et réalisations réelles qui se transfèrent directement au poste (selon l'offre : PhaseGuard multimodal PyTorch/ONNX INT8, pipeline MLOps DVC/MLflow/Evidently AI drift monitoring + Docker + GitHub Actions + FastAPI, Antigravity RAG/LLM, VectorWord, ou Étiquette Jaune OCR / JWT / Stripe / SQL-PDO + Linux).
+   - Si le poste est hybride IA / Logiciel / Cybersécurité (AI Security, LLM Security, Fraud/Anomaly/Threat Detection, DevSecOps, AppSec) : explique honnêtement comment ton socle backend/IA/data/auth/monitoring se transfère à la sécurité, sans JAMAIS inventer de CTF, pentest, SIEM (Splunk/QRadar) ou certifications cyber.
+   - Paragraphe 3 (2 phrases) : Ce qui t'attire spécifiquement chez {company} ("What draws me to {company} specifically is..." / "Ce qui m'attire particulièrement chez {company}, c'est...") et les sujets précis de l'offre sur lesquels tu veux contribuer et progresser.
+   - Paragraphe 4 (2 phrases) : Disponibilité 6 mois dès mars 2027, prêt à relocaliser dans le pays/ville de l'offre (citoyen UE sans visa), remerciement simple.
+   - Signature exacte sur 3 lignes :
+     Best regards, (ou Cordialement,)
+     Badroudine Bacar
+     badroudinebacar@gmail.com | +33 7 67 56 07 86 | linkedin.com/in/badroudine-bacar | github.com/Badrouuu
+4. {lang_instruction}"""
 
         user_prompt = f"""OFFRE D'EMPLOI CIBLE :
 Entreprise : {company}
@@ -1095,41 +1099,35 @@ Génère la lettre de motivation technique sur-mesure en texte brut sans astéri
         return self._fallback_letter(job_title, company, lang_code)
 
     def _fallback_letter(self, job_title: str, company: str, language: str) -> str:
-        """Gabarit technique de secours en cas d'indisponibilité momentanée du LLM."""
+        """Gabarit technique sobre et humain en cas d'indisponibilité momentanée du LLM."""
         if language != "fr":
-            return f"""Subject: Application for {job_title} – Badroudine Bacar
+            return f"""Dear Hiring Team,
 
-Dear Hiring Team at {company},
+I am applying for the {job_title} at {company} starting in March 2027. As a final-year engineering student in Computer Science and AI at EILCO, I am interested in bringing a practical software, machine learning, and data engineering mindset to your team.
 
-Currently completing my MSc in Engineering (Artificial Intelligence & Software Engineering) at EILCO (France) following intensive preparatory classes (CPGE TSI), I am applying for the {job_title} position at {company}. As an EU Citizen fluent in English (TOEIC 905/990, CEFR C1), I require no visa sponsorship and am available starting March 2027 for a 6-month end-of-studies internship.
+My recent projects have given me habits that transfer directly to production engineering. I built containerized FastAPI services with Docker, automated CI/CD checks via GitHub Actions, monitoring pipelines with Evidently AI and MLflow to catch data drift early, and a multimodal deepfake forensics model (PhaseGuard) quantized to ONNX INT8. Working on these systems, alongside authentication flows and SQL backends, taught me how to debug critically, work comfortably in Linux environments, and ship maintainable code.
 
-My engineering background centers on building production-grade AI and backend systems:
-- Designed Antigravity, an automated LLM & RAG pipeline utilizing Gemini API, strict Pydantic v2 validation, and Docker.
-- Architected VectorWord, a low-latency (< 40ms) FastAPI semantic search engine powered by multilingual Word2Vec embeddings and deployed with Docker and TypeScript/Next.js.
-- Engineered on-device Computer Vision (OCR) pipelines and serverless GCP backends during my entrepreneurial internship at Étiquette Jaune.
+What draws me to {company} specifically is the opportunity to work on real production systems rather than isolated prototypes. I am eager to build on my engineering background inside your team and contribute directly to your current technical priorities.
 
-I would welcome the opportunity to discuss how my practical experience in machine learning, computer vision, and backend deployment aligns with {company}'s engineering roadmap.
+I am available for a 6-month internship starting in March 2027 and ready to relocate (EU citizen, no visa required). Thank you for your time and consideration.
 
 Best regards,
 {self.candidate_name}
-{self.candidate_phone} • {self.candidate_email}"""
+{self.candidate_email} | {self.candidate_phone} | linkedin.com/in/badroudine-bacar | github.com/Badrouuu"""
         else:
-            return f"""Objet : Candidature au poste de {job_title} – Badroudine Bacar
+            return f"""Madame, Monsieur,
 
-Madame, Monsieur,
+Je vous adresse ma candidature pour le poste de {job_title} chez {company} à partir de mars 2027. Élève-ingénieur en dernière année d'Informatique et Intelligence Artificielle à l'EILCO, je souhaite apporter une approche concrète du développement logiciel, de la data et du Machine Learning à votre équipe.
 
-Actuellement en dernière année de cycle ingénieur (Bac+5) à l'EILCO, spécialité Intelligence Artificielle et Informatique, je vous adresse ma candidature pour le poste de {job_title} au sein de {company}. Disponible dès mars 2027 pour un stage de fin d'études (PFE) de 6 mois, je dispose du niveau C1 en anglais (TOEIC 905/990).
+Mes projets récents m'ont donné des habitudes directement transférables en production. J'ai conçu des services FastAPI conteneurisés sous Docker, des pipelines CI/CD avec GitHub Actions, du suivi de drift et d'expériences sous Evidently AI et MLflow, ainsi qu'un modèle multimodal quantifié en ONNX INT8 (PhaseGuard). Travailler sur ces systèmes, ainsi que sur des flux d'authentification et des backends SQL, m'a appris à analyser les logs avec rigueur, évoluer sereinement sous Linux et livrer un code propre.
 
-Mon socle technique s'articule autour de systèmes d'IA et d'ingénierie logicielle déployés en conditions réelles :
-- Conception du pipeline Antigravity (LLM & RAG) sous API Gemini, validation Pydantic v2 et Docker.
-- Architecture de VectorWord, un moteur de similarité sémantique sous FastAPI et Word2Vec (< 40ms de latence) conteneurisé avec Docker.
-- Développement de pipelines de Vision par Ordinateur embarqués (OCR) et backend serverless GCP lors de mon stage PÉPITE chez Étiquette Jaune.
+Ce qui m'attire particulièrement chez {company}, c'est de contribuer à des systèmes réels en production plutôt qu'à de simples prototypes isolés. Je suis motivé pour mettre mon socle technique au service de vos projets et continuer à progresser au sein de votre équipe.
 
-Je serais ravi d'échanger techniquement avec votre équipe sur vos défis actuels.
+Je suis disponible pour un stage de 6 mois dès mars 2027 et prêt à m'installer sur place. Je vous remercie pour votre temps et votre considération.
 
 Cordialement,
 {self.candidate_name}
-{self.candidate_phone} • {self.candidate_email}"""
+{self.candidate_email} | {self.candidate_phone} | linkedin.com/in/badroudine-bacar | github.com/Badrouuu"""
 
     def export_pdf(
         self,
