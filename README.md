@@ -2,7 +2,8 @@
 
 **Production-ready multi-agent system for ATS analysis, semantic resume tailoring, and hallucination-free application package generation.**
 
-[![CI Pipeline](https://github.com/Badrouuu/ResumeSquad/actions/workflows/ci.yml/badge.svg)](https://github.com/Badrouuu/ResumeSquad/actions/workflows/ci.yml)
+[![CI Pipeline](https://github.com/badroudine-bacar/ResumeSquad/actions/workflows/ci.yml/badge.svg)](https://github.com/badroudine-bacar/ResumeSquad/actions/workflows/ci.yml)
+[![Live App](https://img.shields.io/badge/Live-Vercel-000000.svg?logo=vercel&logoColor=white)](https://resume-squad.vercel.app)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![Next.js 15](https://img.shields.io/badge/Next.js-15-000000.svg?logo=next.js&logoColor=white)](https://nextjs.org)
@@ -36,6 +37,8 @@ Standard single-prompt LLM tools attempt to solve this with monolithic instructi
 2. **Context attention degradation (*Lost in the Middle*):** Prompts mixing extraction, scoring, and drafting fail to enforce negative constraints consistently.
 
 **ResumeSquad AI** addresses this challenge with a decoupled multi-agent architecture. The system coordinates specialized asynchronous agents, enforces strict type contracts via Pydantic v2 constrained decoding, and applies an automated validation loop (*LLM-as-a-Judge*) against the candidate's ground truth profile.
+
+**Live Cockpit:** [resume-squad.vercel.app](https://resume-squad.vercel.app)
 
 ---
 
@@ -112,7 +115,7 @@ $$\text{Accomplished [X]}, \text{ as measured by [Y]}, \text{ by doing [Z]}$$
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/Badrouuu/ResumeSquad.git
+git clone https://github.com/badroudine-bacar/ResumeSquad.git
 cd ResumeSquad
 ```
 
@@ -212,5 +215,5 @@ ResumeSquad/
 EILCO (École d'Ingénieurs du Littoral Côte d'Opale) • Former CPGE TSI  
 
 - LinkedIn: [linkedin.com/in/badroudine-bacar](https://www.linkedin.com/in/badroudine-bacar/)
-- GitHub: [github.com/Badrouuu](https://github.com/Badrouuu)
+- GitHub: [github.com/badroudine-bacar](https://github.com/badroudine-bacar)
 - Email: [badroudinebacar@gmail.com](mailto:badroudinebacar@gmail.com)
