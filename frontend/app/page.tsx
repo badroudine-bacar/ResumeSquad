@@ -1316,16 +1316,26 @@ ${interestsSection}
   };
 
   // Export direct en PDF conforme ATS sans en-tête ni pied de page parasite du navigateur
+  // + suivi automatique de l'offre dans le Tracker CRM & Supabase dès le téléchargement
   const handlePrintPdf = () => {
     const originalTitle = document.title;
     const fileName = getCleanExportFileName("CV", "pdf").replace(/\.pdf$/, "");
     document.title = fileName;
     document.body.setAttribute("data-print-target", "cv");
-    window.print();
-    setTimeout(() => {
+
+    let tracked = false;
+    const finalizeAfterPrint = () => {
       document.title = originalTitle;
       document.body.removeAttribute("data-print-target");
-    }, 1500);
+      if (!tracked) {
+        tracked = true;
+        trackCurrentApplication({ navigateToTracker: false, sourceLabel: "Export PDF CV" });
+      }
+    };
+
+    window.addEventListener("afterprint", finalizeAfterPrint, { once: true });
+    window.print();
+    setTimeout(finalizeAfterPrint, 1500);
   };
 
   // Helper pour décomposer et mettre en page la lettre de motivation avec un design corporate exécutif
@@ -1752,24 +1762,70 @@ ${formattedParagraphs}
     URL.revokeObjectURL(url);
   };
 
-  const handleSaveApplication = () => {
-    const newApp: TrackedApplication = {
-      id: Date.now().toString(),
-      company: company || "Entreprise",
-      title: jobTitle || "Poste d'Ingénieur IA",
-      appliedDate: new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }),
-      atsScore: atsScore,
-      status: "en_attente",
-      notes: `CV sur-mesure (${tailoredTitle}) généré avec score ATS ${atsScore}/100.`,
-    };
+  const trackCurrentApplication = (options?: { navigateToTracker?: boolean; sourceLabel?: string }) => {
+    const navigateToTracker = options?.navigateToTracker ?? false;
+    const sourceLabel = options?.sourceLabel || "Suivi manuel";
+    const cleanCompany = (company || "Entreprise").trim();
+    const cleanTitle = (jobTitle || "Poste d'Ingénieur IA").trim();
+    const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-    const updated = [newApp, ...applications];
-    saveToLocalStorage(updated);
+    const alreadyTracked = applications.some(
+      (a) => norm(a.company) === norm(cleanCompany) && norm(a.title) === norm(cleanTitle)
+    );
+
+    if (!alreadyTracked) {
+      const cvFileName = getCleanExportFileName("CV", "pdf");
+      const isoDate = new Date().toISOString().split("T")[0];
+      const newApp: TrackedApplication = {
+        id: `web-${Date.now()}`,
+        company: cleanCompany,
+        title: cleanTitle,
+        appliedDate: isoDate,
+        atsScore: atsScore,
+        status: "en_attente",
+        notes: `${sourceLabel} — CV (${cvFileName}) généré avec score ATS ${atsScore}/100.`,
+        jobUrl: jobUrl || undefined,
+        url: jobUrl || undefined,
+      };
+
+      const updated = [newApp, ...applications];
+      saveToLocalStorage(updated);
+
+      // Synchronisation silencieuse vers Supabase Cloud (même CRM que le bot)
+      fetch("/api/autopilot/sync-applications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          application: {
+            ...newApp,
+            date: new Date().toISOString(),
+            cv_name: cvFileName,
+            portal_url: jobUrl || "",
+            mode: "web_pdf",
+            priority_score: Math.max(1, Math.min(10, Math.round(atsScore / 10))),
+            reason: newApp.notes,
+          },
+        }),
+      }).catch(() => {});
+
+      setPreferenceFeedbackToast(`✅ "${cleanCompany} — ${cleanTitle}" ajoutée automatiquement au Suivi des Candidatures !`);
+      setTimeout(() => setPreferenceFeedbackToast(null), 4000);
+    } else if (!navigateToTracker) {
+      setPreferenceFeedbackToast(`ℹ️ "${cleanCompany}" est déjà dans ton Suivi des Candidatures.`);
+      setTimeout(() => setPreferenceFeedbackToast(null), 3000);
+    }
+
     setSaveSuccess(true);
     setTimeout(() => {
       setSaveSuccess(false);
-      setCurrentView("tracker");
+      if (navigateToTracker) {
+        setCurrentView("tracker");
+      }
     }, 1000);
+  };
+
+  const handleSaveApplication = () => {
+    trackCurrentApplication({ navigateToTracker: true, sourceLabel: "Suivi manuel" });
   };
 
   const handleStatusChange = (id: string, newStatus: ApplicationStatus) => {
