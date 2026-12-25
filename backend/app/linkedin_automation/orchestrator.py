@@ -706,430 +706,441 @@ class LinkedInEasyApplyOrchestrator:
                 print(f"🏷️ Priorité   : {domain_prio}")
             print(f"🔗 URL        : {job_url}")
 
-            # Filtre de sécurité Mobilité Internationale EILCO
-            from .browser_agent import is_france_location
-            if self.exclude_france and (is_france_location(location) or is_france_location(title)):
-                print(f"   🚫 [Filtre EILCO Mobilité Internationale] Offre située en France ignorée ({title} - {location}).")
-                print(f"      Conformité EILCO requiert un stage à l'international (Suisse, Luxembourg, Belgique...).")
-                continue
-
-            # Vérification anti-doublon CRM Tracker & Historique
-            comp_key = f"{(company or '').lower().strip()}::{(title or '').lower().strip()}"
-            if (
-                job_id in applied_identifiers
-                or (job_url and job_url.strip().rstrip("/") in applied_identifiers)
-                or comp_key in applied_identifiers
-            ):
-                print(f"   ⏭️ [Anti-Doublon CRM/LinkedIn] '{company} - {title}' déjà postulée ou suivie sur le site. Ignorée.")
-                continue
-
-            # 1. Extraction de la description complète du poste
-            desc = self.browser_agent.scrape_job_description(job_url)
-            if not desc:
-                print("   ⚠️ Impossible d'extraire la description du poste. Poursuite...")
-                continue
-
-            # 1b. Double vérification EILCO uniquement si la localisation LinkedIn est vague ('Europe', 'EMEA', 'Remote')
-            # Évite de rejeter un poste à Berlin / Zurich / Amsterdam dont la section "About Us" mentionne "France" ou "Paris" !
-            if self.exclude_france:
-                import re
-                loc_low = (location or "").lower().strip()
-                loc_is_vague = (
-                    not loc_low
-                    or loc_low in ("europe", "emea", "remote", "union européenne", "european union", "ue")
-                    or ("europe" in loc_low and not any(c in loc_low for c in ("germany", "allemagne", "netherlands", "pays-bas", "switzerland", "suisse", "belgium", "belgique", "luxembourg", "spain", "espagne", "sweden", "denmark", "ireland", "austria", "poland", "italy", "uk", "united kingdom", "berlin", "munich", "amsterdam", "zurich", "brussels", "barcelona", "london")))
-                )
-                if loc_is_vague:
-                    desc_head = desc[:500].lower()
-                    explicit_fr_loc = re.search(
-                        r"\b(?:based\s+in|located\s+in|location\s*:|poste\s+bas[ée]\s+[àa]|lieu\s*:|office\s+in)\s*(?:france|paris|lyon|toulouse|lille|marseille|bordeaux|nantes|grenoble|rennes|strasbourg|sophia\s+antipolis|île-de-france|ile-de-france)\b",
-                        desc_head,
-                    )
-                    if explicit_fr_loc and not any(exc in desc_head for exc in ("outside france", "hors de france", "hors france", "except france")):
-                        print(f"   🚫 [Filtre EILCO Mobilité Internationale] Poste explicitement basé en France ({title} - {company}). Ignorée.")
-                        applied_identifiers.add(job_id)
-                        if job_url:
-                            applied_identifiers.add(job_url.strip().rstrip("/"))
-                        continue
-
-            # 2. Contrôle immédiat : Vérification si l'offre est clôturée ("Les candidatures ne sont plus acceptées")
-            is_closed, closed_reason = self.browser_agent.check_if_job_closed()
-            if is_closed:
-                print(f"   🚫 [Offre Clôturée] {closed_reason} détecté pour {company}. Ignorée immédiatement sans appel IA.")
-                applied_identifiers.add(job_id)
-                if job_url:
-                    applied_identifiers.add(job_url.strip().rstrip("/"))
-                continue
-
-            # 2b. Contrôle Linguistique : Anglais et Français uniquement (exclusion stricte DE/NL/IT/ES/DA/NO/CS/PL)
-            offer_lang = detect_offer_language(title, desc)
-            if offer_lang not in ("en", "fr") or requires_non_en_fr(f"{title} {desc}"):
-                lang_names = {
-                    "de": "allemand", "nl": "néerlandais", "it": "italien",
-                    "es": "espagnol", "da": "danois", "no": "norvégien",
-                    "sv": "suédois", "cs": "tchèque", "pl": "polonais",
-                }
-                lang_label = lang_names.get(offer_lang, offer_lang)
-                print(f"   🚫 [Filtre Langue] Offre en {lang_label.upper()} ou exigeant une langue non maîtrisée pour {company}. Ignorée sans appel IA.")
-                applied_identifiers.add(job_id)
-                if job_url:
-                    applied_identifiers.add(job_url.strip().rstrip("/"))
-                continue
-
-            # 2c. Contrôle Strict Stage / Internship / Master Thesis (écarte tout CDI / Ingénieur classique)
-            is_intern_ok, intern_rej_reason = is_internship_or_thesis(title, desc)
-            if not is_intern_ok:
-                print(f"   🚫 [Filtre Stage] Offre non-stage écartée ({intern_rej_reason}) : {title} ({company}).")
-                applied_identifiers.add(job_id)
-                if job_url:
-                    applied_identifiers.add(job_url.strip().rstrip("/"))
-                continue
-
-            # 2d. Contrôle Métier Strict : Écarter Customer Support, SAP ABAP, Mainframe, Finance, Bali, etc.
-            is_tech_ok, domain_reject_reason = is_relevant_tech_role(title, desc)
-            if not is_tech_ok:
-                print(f"   🚫 [Filtre Métier IA/Tech] Offre hors cible écartée ({domain_reject_reason}) : {title} ({company}).")
-                applied_identifiers.add(job_id)
-                if job_url:
-                    applied_identifiers.add(job_url.strip().rstrip("/"))
-                continue
-
-            # 2d. Contrôle Rémunération & Agences payantes (pré-filtre gratuit 0 token)
-            is_unpaid, unpaid_reason = is_unpaid_offer(desc)
-            if is_unpaid:
-                print(f"   🚫 [Filtre Rémunération] Offre non rémunérée ou bénévole ({unpaid_reason}) pour {company}. Ignorée sans appel IA.")
-                applied_identifiers.add(job_id)
-                if job_url:
-                    applied_identifiers.add(job_url.strip().rstrip("/"))
-                continue
-
-            is_agency, agency_reason = is_paid_placement_agency(title, desc)
-            if is_agency:
-                print(f"   🚫 [Filtre Agence Payante] {agency_reason} pour {company}. Ignorée sans appel IA.")
-                applied_identifiers.add(job_id)
-                if job_url:
-                    applied_identifiers.add(job_url.strip().rstrip("/"))
-                continue
-
-            # Enrichissement haute fidélité des métadonnées (Entreprise exacte, Titre et Ville)
-            job = self.browser_agent.enrich_job_details(job)
-            title = job.get("title", title)
-            company = job.get("company", company)
-            location = job.get("location", location)
-
-            # Anti-doublon post-enrichissement (évite 2 messages Discord si LinkedIn republie le même poste sous 2 IDs)
-            enriched_comp_key = f"{(company or '').lower().strip()}::{(title or '').lower().strip()}"
-            if enriched_comp_key in applied_identifiers:
-                print(f"   ⏭️ [Anti-Doublon Post-Enrichissement] '{company} - {title}' déjà traitée/notifiée. Ignorée.")
-                applied_identifiers.add(job_id)
-                if job_url:
-                    applied_identifiers.add(job_url.strip().rstrip("/"))
-                continue
-            comp_key = enriched_comp_key
-
-            # Re-vérification EILCO / hors-Europe après enrichissement (ex: EDF, CNRS, Bali, villes FR sans ", France")
-            if self.exclude_france and (
-                is_france_location(location)
-                or is_france_location(title)
-                or is_france_location(company)
-                or (offer_lang == "fr" and not is_allowed_francophone_abroad(f"{location} {title} {desc[:400]}"))
-            ):
-                print(f"   🚫 [Filtre EILCO Post-Enrichissement] Offre France/Hors-UE écartée : {title} — {company} ({location}).")
-                applied_identifiers.add(job_id)
-                if job_url:
-                    applied_identifiers.add(job_url.strip().rstrip("/"))
-                continue
-
-            # 3. Détection du type de postulation (Easy Apply vs ATS Externe) + âge + candidats
-            apply_type_info = self.browser_agent.detect_job_apply_type()
-            apply_type = apply_type_info.get("type", "easy_apply")
-
-            if apply_type in ("none", "unknown"):
-                print(f"   ⚠️ [Non Postulable] Aucun bouton de candidature actif détecté pour {company} (offre expirée ou non postulable). Ignorée.")
-                applied_identifiers.add(job_id)
-                if job_url:
-                    applied_identifiers.add(job_url.strip().rstrip("/"))
-                continue
-
-            is_easy_apply_job = (apply_type == "easy_apply")
-            applicants_count = self.browser_agent.extract_applicant_count_on_page()
-            posted_age_hours = self.browser_agent.extract_posted_age_hours()
-
-            # 3b. Contrôle exact Règle 6 : Rejet uniquement si Easy Apply >= 100 candidats ET > 96h (jamais <= 48h ni ATS externe)
-            reject_sat, sat_reason = should_reject_saturated_offer(
-                is_easy_apply=is_easy_apply_job,
-                applicant_count=applicants_count,
-                posted_age_hours=posted_age_hours,
-            )
-            if reject_sat:
-                print(f"   🚫 [Filtre Règle 6] {sat_reason} pour {company}. Ignorée sans appel IA.")
-                applied_identifiers.add(job_id)
-                if job_url:
-                    applied_identifiers.add(job_url.strip().rstrip("/"))
-                continue
-            elif not is_easy_apply_job:
-                print(f"   🎯 [Règle 6 OK] Portail Externe / ATS détecté ({applicants_count or '?'} clics autorisés).")
-            elif posted_age_hours is not None and posted_age_hours <= 48:
-                print(f"   🎯 [Règle 6 OK] Offre récente ({posted_age_hours:.1f}h <= 48h, {applicants_count or '?'} candidats).")
-            else:
-                print(f"   🎯 [Règle 6 OK] Concurrence acceptable ({applicants_count or '?'} candidats, âge: {posted_age_hours or '?'}h).")
-
-            # 4. PIPELINE TWO-STAGE (Stage 1 Strict Gatekeeper + Stage 2 Stateless CV & Answers)
-            print(f"   🛡️ [Two-Stage Agent] Évaluation Gatekeeper Stage 1 + CV Stateless Stage 2 ({offer_lang.upper()})...")
-            cv_data = self.gemini_agent.evaluate_and_tailor_job(
-                job_description=desc,
-                job_title=title,
-                company=company,
-                language=offer_lang,
-                is_easy_apply=is_easy_apply_job,
-                applicant_count=applicants_count,
-                posted_age_hours=posted_age_hours,
-                previous_companies=seen_companies_session,
-                job_location=location,
-                exclude_france=self.exclude_france,
-            )
-
-            if cv_data.get("decision") == "REJECT":
-                rej_reason = cv_data.get("rejection_reason") or "Critère éliminatoire Stage 1"
-                print(f"   🚫 [Gatekeeper Stage 1 REJECT] {company} — {title} : {rej_reason}")
-                applied_identifiers.add(job_id)
-                if job_url:
-                    applied_identifiers.add(job_url.strip().rstrip("/"))
-                continue
-
-            if company and company not in seen_companies_session:
-                seen_companies_session.append(company)
-            job["custom_application_answers"] = cv_data.get("custom_application_answers") or {}
-            job["priority_score"] = cv_data.get("priority_score", 7)
-
-            # Extraction des coordonnées recruteur + message d'approche dès qu'un contact réel est trouvé (sans seuil de score)
-            recruiter_contact = self.browser_agent.extract_recruiter_contact(desc)
-            outreach_message = ""
-            if recruiter_contact:
-                outreach_message = self.gemini_agent.generate_short_outreach(
-                    company=company,
-                    job_title=title,
-                    recruiter_name=recruiter_contact.get("name", ""),
-                    job_description=desc,
-                    language=offer_lang,
-                )
-                print(f"   👤 [Contact Recruteur Détecté] {recruiter_contact} -> Message d'approche motivé préparé pour Discord !")
-
-            # 5. Compilation du CV PDF 1-page sur-mesure + génération de la lettre de motivation (UNIQUEMENT après Stage 1 PASS)
-            import re
-            clean_comp_slug = re.sub(r'[^a-zA-Z0-9]', '_', company).strip('_')[:32]
-            company_cv_name = f"CV_Badroudine_Bacar_{clean_comp_slug}.pdf" if clean_comp_slug else "CV_Badroudine_Bacar.pdf"
-            company_cv_path = self.output_dir / company_cv_name
-            active_cv_path = str(company_cv_path)
-
             try:
-                self.gemini_agent.export_tailored_cv_pdf(cv_data, output_path=active_cv_path, language=offer_lang)
-                print(f"   📄 [CV Sur-Mesure Compilé] {company_cv_name} ({offer_lang.upper()} | ATS 1-page | Score {job['priority_score']}/10)")
-            except Exception as cve:
-                print(f"   ⚠️ [Fallback CV] {cve}")
-                if self.cv_pdf_path and os.path.exists(self.cv_pdf_path):
-                    import shutil
-                    shutil.copy2(self.cv_pdf_path, active_cv_path)
-                else:
-                    active_cv_path = self.cv_pdf_path
+                # Filtre de sécurité Mobilité Internationale EILCO
+                from .browser_agent import is_france_location
+                if self.exclude_france and (is_france_location(location) or is_france_location(title)):
+                    print(f"   🚫 [Filtre EILCO Mobilité Internationale] Offre située en France ignorée ({title} - {location}).")
+                    print(f"      Conformité EILCO requiert un stage à l'international (Suisse, Luxembourg, Belgique...).")
+                    continue
 
-            # Génération systématique de la lettre de motivation PDF (Easy Apply ET portails externes)
-            letter_text = self.gemini_agent.generate_cover_letter(desc, title, company, language=offer_lang)
-            letter_pdf_path = self.gemini_agent.export_pdf(
-                letter_text, title, company, output_dir=str(self.output_dir), language=offer_lang
-            )
+                # Vérification anti-doublon CRM Tracker & Historique
+                comp_key = f"{(company or '').lower().strip()}::{(title or '').lower().strip()}"
+                if (
+                    job_id in applied_identifiers
+                    or (job_url and job_url.strip().rstrip("/") in applied_identifiers)
+                    or comp_key in applied_identifiers
+                ):
+                    print(f"   ⏭️ [Anti-Doublon CRM/LinkedIn] '{company} - {title}' déjà postulée ou suivie sur le site. Ignorée.")
+                    continue
 
-            # MODE PRÉPARATION UNIQUEMENT (0 ENVOI AUTO, 0 CLIC EXTERNE) : CV + Lettre + Contact RH + Supabase + Discord
-            if self.prepare_only:
-                # Ne JAMAIS cliquer sur 'Postuler' ni ouvrir d'onglet hors LinkedIn (gain de temps massif).
-                # On lit uniquement un href externe déjà présent passivement dans le DOM, sinon on garde l'URL LinkedIn.
-                raw_dom_href = str(apply_type_info.get("href") or "").strip()
-                portal_url = (
-                    raw_dom_href
-                    if (raw_dom_href.startswith("http") and "linkedin.com" not in raw_dom_href.lower())
-                    else job_url
-                )
+                # 1. Extraction de la description complète du poste
+                desc = self.browser_agent.scrape_job_description(job_url)
+                if not desc:
+                    print("   ⚠️ Impossible d'extraire la description du poste. Poursuite...")
+                    continue
 
-                prep_label = "Easy Apply LinkedIn" if apply_type == "easy_apply" else "Portail Externe ATS"
-                prep_reason = (
-                    f"Dossier prêt ({prep_label}) — Score {job['priority_score']}/10 | "
-                    f"CV & Lettre PDF dans backend/output/ (0 envoi auto)"
-                )
-                print(f"   📦 [Mode Préparation] Dossier complet prêt pour {company} ({prep_label}) -> 1 seul envoi Discord & Supabase (0 clic externe).")
+                # 1b. Double vérification EILCO uniquement si la localisation LinkedIn est vague ('Europe', 'EMEA', 'Remote')
+                # Évite de rejeter un poste à Berlin / Zurich / Amsterdam dont la section "About Us" mentionne "France" ou "Paris" !
+                if self.exclude_france:
+                    import re
+                    loc_low = (location or "").lower().strip()
+                    loc_is_vague = (
+                        not loc_low
+                        or loc_low in ("europe", "emea", "remote", "union européenne", "european union", "ue")
+                        or ("europe" in loc_low and not any(c in loc_low for c in ("germany", "allemagne", "netherlands", "pays-bas", "switzerland", "suisse", "belgium", "belgique", "luxembourg", "spain", "espagne", "sweden", "denmark", "ireland", "austria", "poland", "italy", "uk", "united kingdom", "berlin", "munich", "amsterdam", "zurich", "brussels", "barcelona", "london")))
+                    )
+                    if loc_is_vague:
+                        desc_head = desc[:500].lower()
+                        explicit_fr_loc = re.search(
+                            r"\b(?:based\s+in|located\s+in|location\s*:|poste\s+bas[ée]\s+[àa]|lieu\s*:|office\s+in)\s*(?:france|paris|lyon|toulouse|lille|marseille|bordeaux|nantes|grenoble|rennes|strasbourg|sophia\s+antipolis|île-de-france|ile-de-france)\b",
+                            desc_head,
+                        )
+                        if explicit_fr_loc and not any(exc in desc_head for exc in ("outside france", "hors de france", "hors france", "except france")):
+                            print(f"   🚫 [Filtre EILCO Mobilité Internationale] Poste explicitement basé en France ({title} - {company}). Ignorée.")
+                            applied_identifiers.add(job_id)
+                            if job_url:
+                                applied_identifiers.add(job_url.strip().rstrip("/"))
+                            continue
 
-                self.record_manual_action_application(
-                    job, apply_type, prep_reason, portal_url, screenshot_path=None, cv_name=company_cv_name
-                )
-                self.discord_notifier.notify_manual_action_required(
-                    company=company,
-                    title=title,
-                    location=location,
-                    job_url=job_url,
-                    portal_url=portal_url,
-                    reason=prep_reason,
-                    screenshot_path=None,
-                    cv_name=company_cv_name,
-                    priority_score=job.get("priority_score"),
-                    recruiter_contact=recruiter_contact,
-                    outreach_message=outreach_message,
-                )
-                processed_count += 1
-                applied_identifiers.add(job_id)
-                if job_url:
-                    applied_identifiers.add(job_url.strip().rstrip("/"))
-                applied_identifiers.add(comp_key)
-                time.sleep(0.5)
-                continue
+                # 2. Contrôle immédiat : Vérification si l'offre est clôturée ("Les candidatures ne sont plus acceptées")
+                is_closed, closed_reason = self.browser_agent.check_if_job_closed()
+                if is_closed:
+                    print(f"   🚫 [Offre Clôturée] {closed_reason} détecté pour {company}. Ignorée immédiatement sans appel IA.")
+                    applied_identifiers.add(job_id)
+                    if job_url:
+                        applied_identifiers.add(job_url.strip().rstrip("/"))
+                    continue
 
-            if apply_type == "external":
-                print(f"   🌐 [Site Externe / ATS Détecté] Redirection vers le portail recruteur pour {company}...")
-                ext_url = self.browser_agent.extract_external_apply_url() or job_url
-                try:
-                    import subprocess
-                    import uuid
-
-                    # Fichier temporaire pour la lettre de motivation
-                    temp_letter_file = self.output_dir / f"letter_ext_{job_id}.txt"
-                    temp_letter_file.write_text(letter_text, encoding="utf-8")
-
-                    # Fichier temporaire pour le résultat JSON
-                    temp_res_file = self.output_dir / f"res_ext_{job_id}_{uuid.uuid4().hex[:6]}.json"
-
-                    applicant_script = Path(__file__).resolve().parent.parent / "browser_applicant.py"
-                    cmd = [
-                        sys.executable,
-                        str(applicant_script),
-                        "--url", ext_url,
-                        "--company", company,
-                        "--title", title,
-                        "--cover-letter-file", str(temp_letter_file),
-                        "--output-json", str(temp_res_file),
-                    ]
-                    if self.headless:
-                        cmd.append("--headless")
-                    if not self.dry_run:
-                        cmd.append("--auto-submit")
-                    # Ne pas passer --webhook au sous-processus : l'orchestrateur envoie l'unique notif Discord en fin d'étape
-                    if active_cv_path and os.path.exists(active_cv_path):
-                        cmd.extend(["--cv-pdf", active_cv_path])
-
-                    print(f"   🚀 [Processus Dédié Playwright] Démarrage du sous-processus isolé pour {company}...")
-                    proc = subprocess.run(cmd, timeout=360)
-
-                    applicant_res = {}
-                    if temp_res_file.exists():
-                        try:
-                            with open(temp_res_file, "r", encoding="utf-8") as rf:
-                                applicant_res = json.load(rf)
-                            temp_res_file.unlink(missing_ok=True)
-                        except Exception:
-                            pass
-                    temp_letter_file.unlink(missing_ok=True)
-
-                    is_ok = applicant_res.get("success", False) if proc.returncode == 0 else False
-                    result = {
-                        "success": is_ok,
-                        "status": applicant_res.get("status", "candidature_envoyee" if is_ok else "action_manuelle_requise"),
-                        "screenshot": applicant_res.get("screenshot"),
-                        "portal_url": applicant_res.get("portal_url", ext_url),
-                        "error": applicant_res.get("error"),
-                        "mode": "external_portal",
+                # 2b. Contrôle Linguistique : Anglais et Français uniquement (exclusion stricte DE/NL/IT/ES/DA/NO/CS/PL)
+                offer_lang = detect_offer_language(title, desc)
+                if offer_lang not in ("en", "fr") or requires_non_en_fr(f"{title} {desc}"):
+                    lang_names = {
+                        "de": "allemand", "nl": "néerlandais", "it": "italien",
+                        "es": "espagnol", "da": "danois", "no": "norvégien",
+                        "sv": "suédois", "cs": "tchèque", "pl": "polonais",
                     }
-                except Exception as ext_err:
-                    print(f"   ⚠️ Erreur exécution externe Playwright : {ext_err}")
-                    result = {"success": False, "error": str(ext_err), "portal_url": ext_url}
-            else:
-                # 3b. Postulation automatique LinkedIn Easy Apply via Playwright (+ Q&A IA + Batch Choice Resolver Option 2+3)
-                result = self.browser_agent.submit_easy_apply(
-                    job_info=job,
-                    cv_pdf_path=active_cv_path,
-                    cover_letter_pdf_path=letter_pdf_path,
-                    dry_run=self.dry_run,
-                    screenshots_dir=str(self.screenshots_dir),
-                    qa_solver=self.gemini_agent.answer_form_question,
-                    batch_choice_resolver=self.gemini_agent.resolve_form_choices,
+                    lang_label = lang_names.get(offer_lang, offer_lang)
+                    print(f"   🚫 [Filtre Langue] Offre en {lang_label.upper()} ou exigeant une langue non maîtrisée pour {company}. Ignorée sans appel IA.")
+                    applied_identifiers.add(job_id)
+                    if job_url:
+                        applied_identifiers.add(job_url.strip().rstrip("/"))
+                    continue
+
+                # 2c. Contrôle Strict Stage / Internship / Master Thesis (écarte tout CDI / Ingénieur classique)
+                is_intern_ok, intern_rej_reason = is_internship_or_thesis(title, desc)
+                if not is_intern_ok:
+                    print(f"   🚫 [Filtre Stage] Offre non-stage écartée ({intern_rej_reason}) : {title} ({company}).")
+                    applied_identifiers.add(job_id)
+                    if job_url:
+                        applied_identifiers.add(job_url.strip().rstrip("/"))
+                    continue
+
+                # 2d. Contrôle Métier Strict : Écarter Customer Support, SAP ABAP, Mainframe, Finance, Bali, etc.
+                is_tech_ok, domain_reject_reason = is_relevant_tech_role(title, desc)
+                if not is_tech_ok:
+                    print(f"   🚫 [Filtre Métier IA/Tech] Offre hors cible écartée ({domain_reject_reason}) : {title} ({company}).")
+                    applied_identifiers.add(job_id)
+                    if job_url:
+                        applied_identifiers.add(job_url.strip().rstrip("/"))
+                    continue
+
+                # 2d. Contrôle Rémunération & Agences payantes (pré-filtre gratuit 0 token)
+                is_unpaid, unpaid_reason = is_unpaid_offer(desc)
+                if is_unpaid:
+                    print(f"   🚫 [Filtre Rémunération] Offre non rémunérée ou bénévole ({unpaid_reason}) pour {company}. Ignorée sans appel IA.")
+                    applied_identifiers.add(job_id)
+                    if job_url:
+                        applied_identifiers.add(job_url.strip().rstrip("/"))
+                    continue
+
+                is_agency, agency_reason = is_paid_placement_agency(title, desc)
+                if is_agency:
+                    print(f"   🚫 [Filtre Agence Payante] {agency_reason} pour {company}. Ignorée sans appel IA.")
+                    applied_identifiers.add(job_id)
+                    if job_url:
+                        applied_identifiers.add(job_url.strip().rstrip("/"))
+                    continue
+
+                # Enrichissement haute fidélité des métadonnées (Entreprise exacte, Titre et Ville)
+                job = self.browser_agent.enrich_job_details(job)
+                title = job.get("title", title)
+                company = job.get("company", company)
+                location = job.get("location", location)
+
+                # Anti-doublon post-enrichissement (évite 2 messages Discord si LinkedIn republie le même poste sous 2 IDs)
+                enriched_comp_key = f"{(company or '').lower().strip()}::{(title or '').lower().strip()}"
+                if enriched_comp_key in applied_identifiers:
+                    print(f"   ⏭️ [Anti-Doublon Post-Enrichissement] '{company} - {title}' déjà traitée/notifiée. Ignorée.")
+                    applied_identifiers.add(job_id)
+                    if job_url:
+                        applied_identifiers.add(job_url.strip().rstrip("/"))
+                    continue
+                comp_key = enriched_comp_key
+
+                # Re-vérification EILCO / hors-Europe après enrichissement (ex: EDF, CNRS, Bali, villes FR sans ", France")
+                if self.exclude_france and (
+                    is_france_location(location)
+                    or is_france_location(title)
+                    or is_france_location(company)
+                    or (offer_lang == "fr" and not is_allowed_francophone_abroad(f"{location} {title} {desc[:400]}"))
+                ):
+                    print(f"   🚫 [Filtre EILCO Post-Enrichissement] Offre France/Hors-UE écartée : {title} — {company} ({location}).")
+                    applied_identifiers.add(job_id)
+                    if job_url:
+                        applied_identifiers.add(job_url.strip().rstrip("/"))
+                    continue
+
+                # 3. Détection du type de postulation (Easy Apply vs ATS Externe) + âge + candidats
+                apply_type_info = self.browser_agent.detect_job_apply_type()
+                apply_type = apply_type_info.get("type", "easy_apply")
+
+                if apply_type in ("none", "unknown"):
+                    print(f"   ⚠️ [Non Postulable] Aucun bouton de candidature actif détecté pour {company} (offre expirée ou non postulable). Ignorée.")
+                    applied_identifiers.add(job_id)
+                    if job_url:
+                        applied_identifiers.add(job_url.strip().rstrip("/"))
+                    continue
+
+                is_easy_apply_job = (apply_type == "easy_apply")
+                applicants_count = self.browser_agent.extract_applicant_count_on_page()
+                posted_age_hours = self.browser_agent.extract_posted_age_hours()
+
+                # 3b. Contrôle exact Règle 6 : Rejet uniquement si Easy Apply >= 100 candidats ET > 96h (jamais <= 48h ni ATS externe)
+                reject_sat, sat_reason = should_reject_saturated_offer(
+                    is_easy_apply=is_easy_apply_job,
+                    applicant_count=applicants_count,
+                    posted_age_hours=posted_age_hours,
                 )
-
-            # Si l'utilisateur a rejeté l'opportunité lors de l'arbitrage
-            if result.get("status") == "rejetee":
-                print(f"   🚫 [Arbitrage Opérateur] Offre '{company}' rejetée selon vos instructions.")
-                applied_identifiers.add(job_id)
-                applied_identifiers.add(comp_key)
-                continue
-
-            if result.get("status") == "annulee":
-                print(f"   ℹ️ [Annulation Opérateur] Candidature pour '{company}' passée sans soumission.")
-                continue
-
-            is_really_successful = result.get("success") and result.get("status", "candidature_envoyee") == "candidature_envoyee"
-
-            if is_really_successful:
-                processed_count += 1
-                screenshot_path = result.get("screenshot")
-
-                # Calcul du délai aléatoire entre postulations
-                if self.dry_run:
-                    sleep_delay = random.randint(2, 5)
+                if reject_sat:
+                    print(f"   🚫 [Filtre Règle 6] {sat_reason} pour {company}. Ignorée sans appel IA.")
+                    applied_identifiers.add(job_id)
+                    if job_url:
+                        applied_identifiers.add(job_url.strip().rstrip("/"))
+                    continue
+                elif not is_easy_apply_job:
+                    print(f"   🎯 [Règle 6 OK] Portail Externe / ATS détecté ({applicants_count or '?'} clics autorisés).")
+                elif posted_age_hours is not None and posted_age_hours <= 48:
+                    print(f"   🎯 [Règle 6 OK] Offre récente ({posted_age_hours:.1f}h <= 48h, {applicants_count or '?'} candidats).")
                 else:
-                    sleep_delay = random.randint(self.min_delay, self.max_delay)
+                    print(f"   🎯 [Règle 6 OK] Concurrence acceptable ({applicants_count or '?'} candidats, âge: {posted_age_hours or '?'}h).")
 
-                # 4. Déclenchement de la notification Discord (Salon #candidatures-soumises)
-                self.discord_notifier.notify_application_success(
+                # 4. PIPELINE TWO-STAGE (Stage 1 Strict Gatekeeper + Stage 2 Stateless CV & Answers)
+                print(f"   🛡️ [Two-Stage Agent] Évaluation Gatekeeper Stage 1 + CV Stateless Stage 2 ({offer_lang.upper()})...")
+                cv_data = self.gemini_agent.evaluate_and_tailor_job(
+                    job_description=desc,
+                    job_title=title,
                     company=company,
-                    title=title,
-                    location=location,
-                    job_url=job_url,
-                    screenshot_path=screenshot_path,
-                    next_delay_seconds=sleep_delay,
-                    dry_run=self.dry_run,
-                    cv_name=company_cv_name,
-                    priority_score=job.get("priority_score"),
-                    recruiter_contact=recruiter_contact,
-                    outreach_message=outreach_message,
+                    language=offer_lang,
+                    is_easy_apply=is_easy_apply_job,
+                    applicant_count=applicants_count,
+                    posted_age_hours=posted_age_hours,
+                    previous_companies=seen_companies_session,
+                    job_location=location,
+                    exclude_france=self.exclude_france,
                 )
 
-                # Enregistrement atomique dans l'historique LinkedIn ET le CRM Web Tracker
-                self.record_successful_application(job, apply_type, screenshot_path, cv_name=company_cv_name)
+                if cv_data.get("decision") == "REJECT":
+                    rej_reason = cv_data.get("rejection_reason") or "Critère éliminatoire Stage 1"
+                    print(f"   🚫 [Gatekeeper Stage 1 REJECT] {company} — {title} : {rej_reason}")
+                    applied_identifiers.add(job_id)
+                    if job_url:
+                        applied_identifiers.add(job_url.strip().rstrip("/"))
+                    continue
+
+                if company and company not in seen_companies_session:
+                    seen_companies_session.append(company)
+                job["custom_application_answers"] = cv_data.get("custom_application_answers") or {}
+                job["priority_score"] = cv_data.get("priority_score", 7)
+
+                # Extraction des coordonnées recruteur + message d'approche dès qu'un contact réel est trouvé (sans seuil de score)
+                recruiter_contact = self.browser_agent.extract_recruiter_contact(desc)
+                outreach_message = ""
+                if recruiter_contact:
+                    outreach_message = self.gemini_agent.generate_short_outreach(
+                        company=company,
+                        job_title=title,
+                        recruiter_name=recruiter_contact.get("name", ""),
+                        job_description=desc,
+                        language=offer_lang,
+                    )
+                    print(f"   👤 [Contact Recruteur Détecté] {recruiter_contact} -> Message d'approche motivé préparé pour Discord !")
+
+                # 5. Compilation du CV PDF 1-page sur-mesure + génération de la lettre de motivation (UNIQUEMENT après Stage 1 PASS)
+                import re
+                clean_comp_slug = re.sub(r'[^a-zA-Z0-9]', '_', company).strip('_')[:32]
+                company_cv_name = f"CV_Badroudine_Bacar_{clean_comp_slug}.pdf" if clean_comp_slug else "CV_Badroudine_Bacar.pdf"
+                company_cv_path = self.output_dir / company_cv_name
+                active_cv_path = str(company_cv_path)
+
+                try:
+                    self.gemini_agent.export_tailored_cv_pdf(cv_data, output_path=active_cv_path, language=offer_lang)
+                    print(f"   📄 [CV Sur-Mesure Compilé] {company_cv_name} ({offer_lang.upper()} | ATS 1-page | Score {job['priority_score']}/10)")
+                except Exception as cve:
+                    print(f"   ⚠️ [Fallback CV] {cve}")
+                    if self.cv_pdf_path and os.path.exists(self.cv_pdf_path):
+                        import shutil
+                        shutil.copy2(self.cv_pdf_path, active_cv_path)
+                    else:
+                        active_cv_path = self.cv_pdf_path
+
+                # Génération systématique de la lettre de motivation PDF (Easy Apply ET portails externes)
+                letter_text = self.gemini_agent.generate_cover_letter(desc, title, company, language=offer_lang)
+                letter_pdf_path = self.gemini_agent.export_pdf(
+                    letter_text, title, company, output_dir=str(self.output_dir), language=offer_lang
+                )
+
+                # MODE PRÉPARATION UNIQUEMENT (0 ENVOI AUTO, 0 CLIC EXTERNE) : CV + Lettre + Contact RH + Supabase + Discord
+                if self.prepare_only:
+                    # Ne JAMAIS cliquer sur 'Postuler' ni ouvrir d'onglet hors LinkedIn (gain de temps massif).
+                    # On lit uniquement un href externe déjà présent passivement dans le DOM, sinon on garde l'URL LinkedIn.
+                    raw_dom_href = str(apply_type_info.get("href") or "").strip()
+                    portal_url = (
+                        raw_dom_href
+                        if (raw_dom_href.startswith("http") and "linkedin.com" not in raw_dom_href.lower())
+                        else job_url
+                    )
+
+                    prep_label = "Easy Apply LinkedIn" if apply_type == "easy_apply" else "Portail Externe ATS"
+                    prep_reason = (
+                        f"Dossier prêt ({prep_label}) — Score {job['priority_score']}/10 | "
+                        f"CV & Lettre PDF dans backend/output/ (0 envoi auto)"
+                    )
+                    print(f"   📦 [Mode Préparation] Dossier complet prêt pour {company} ({prep_label}) -> 1 seul envoi Discord & Supabase (0 clic externe).")
+
+                    self.record_manual_action_application(
+                        job, apply_type, prep_reason, portal_url, screenshot_path=None, cv_name=company_cv_name
+                    )
+                    self.discord_notifier.notify_manual_action_required(
+                        company=company,
+                        title=title,
+                        location=location,
+                        job_url=job_url,
+                        portal_url=portal_url,
+                        reason=prep_reason,
+                        screenshot_path=None,
+                        cv_name=company_cv_name,
+                        priority_score=job.get("priority_score"),
+                        recruiter_contact=recruiter_contact,
+                        outreach_message=outreach_message,
+                    )
+                    processed_count += 1
+                    applied_identifiers.add(job_id)
+                    if job_url:
+                        applied_identifiers.add(job_url.strip().rstrip("/"))
+                    applied_identifiers.add(comp_key)
+                    time.sleep(0.5)
+                    continue
+
+                if apply_type == "external":
+                    print(f"   🌐 [Site Externe / ATS Détecté] Redirection vers le portail recruteur pour {company}...")
+                    ext_url = self.browser_agent.extract_external_apply_url() or job_url
+                    try:
+                        import subprocess
+                        import uuid
+
+                        # Fichier temporaire pour la lettre de motivation
+                        temp_letter_file = self.output_dir / f"letter_ext_{job_id}.txt"
+                        temp_letter_file.write_text(letter_text, encoding="utf-8")
+
+                        # Fichier temporaire pour le résultat JSON
+                        temp_res_file = self.output_dir / f"res_ext_{job_id}_{uuid.uuid4().hex[:6]}.json"
+
+                        applicant_script = Path(__file__).resolve().parent.parent / "browser_applicant.py"
+                        cmd = [
+                            sys.executable,
+                            str(applicant_script),
+                            "--url", ext_url,
+                            "--company", company,
+                            "--title", title,
+                            "--cover-letter-file", str(temp_letter_file),
+                            "--output-json", str(temp_res_file),
+                        ]
+                        if self.headless:
+                            cmd.append("--headless")
+                        if not self.dry_run:
+                            cmd.append("--auto-submit")
+                        # Ne pas passer --webhook au sous-processus : l'orchestrateur envoie l'unique notif Discord en fin d'étape
+                        if active_cv_path and os.path.exists(active_cv_path):
+                            cmd.extend(["--cv-pdf", active_cv_path])
+
+                        print(f"   🚀 [Processus Dédié Playwright] Démarrage du sous-processus isolé pour {company}...")
+                        proc = subprocess.run(cmd, timeout=360)
+
+                        applicant_res = {}
+                        if temp_res_file.exists():
+                            try:
+                                with open(temp_res_file, "r", encoding="utf-8") as rf:
+                                    applicant_res = json.load(rf)
+                                temp_res_file.unlink(missing_ok=True)
+                            except Exception:
+                                pass
+                        temp_letter_file.unlink(missing_ok=True)
+
+                        is_ok = applicant_res.get("success", False) if proc.returncode == 0 else False
+                        result = {
+                            "success": is_ok,
+                            "status": applicant_res.get("status", "candidature_envoyee" if is_ok else "action_manuelle_requise"),
+                            "screenshot": applicant_res.get("screenshot"),
+                            "portal_url": applicant_res.get("portal_url", ext_url),
+                            "error": applicant_res.get("error"),
+                            "mode": "external_portal",
+                        }
+                    except Exception as ext_err:
+                        print(f"   ⚠️ Erreur exécution externe Playwright : {ext_err}")
+                        result = {"success": False, "error": str(ext_err), "portal_url": ext_url}
+                else:
+                    # 3b. Postulation automatique LinkedIn Easy Apply via Playwright (+ Q&A IA + Batch Choice Resolver Option 2+3)
+                    result = self.browser_agent.submit_easy_apply(
+                        job_info=job,
+                        cv_pdf_path=active_cv_path,
+                        cover_letter_pdf_path=letter_pdf_path,
+                        dry_run=self.dry_run,
+                        screenshots_dir=str(self.screenshots_dir),
+                        qa_solver=self.gemini_agent.answer_form_question,
+                        batch_choice_resolver=self.gemini_agent.resolve_form_choices,
+                    )
+
+                # Si l'utilisateur a rejeté l'opportunité lors de l'arbitrage
+                if result.get("status") == "rejetee":
+                    print(f"   🚫 [Arbitrage Opérateur] Offre '{company}' rejetée selon vos instructions.")
+                    applied_identifiers.add(job_id)
+                    applied_identifiers.add(comp_key)
+                    continue
+
+                if result.get("status") == "annulee":
+                    print(f"   ℹ️ [Annulation Opérateur] Candidature pour '{company}' passée sans soumission.")
+                    continue
+
+                is_really_successful = result.get("success") and result.get("status", "candidature_envoyee") == "candidature_envoyee"
+
+                if is_really_successful:
+                    processed_count += 1
+                    screenshot_path = result.get("screenshot")
+
+                    # Calcul du délai aléatoire entre postulations
+                    if self.dry_run:
+                        sleep_delay = random.randint(2, 5)
+                    else:
+                        sleep_delay = random.randint(self.min_delay, self.max_delay)
+
+                    # 4. Déclenchement de la notification Discord (Salon #candidatures-soumises)
+                    self.discord_notifier.notify_application_success(
+                        company=company,
+                        title=title,
+                        location=location,
+                        job_url=job_url,
+                        screenshot_path=screenshot_path,
+                        next_delay_seconds=sleep_delay,
+                        dry_run=self.dry_run,
+                        cv_name=company_cv_name,
+                        priority_score=job.get("priority_score"),
+                        recruiter_contact=recruiter_contact,
+                        outreach_message=outreach_message,
+                    )
+
+                    # Enregistrement atomique dans l'historique LinkedIn ET le CRM Web Tracker
+                    self.record_successful_application(job, apply_type, screenshot_path, cv_name=company_cv_name)
+                    applied_identifiers.add(job_id)
+                    if job_url:
+                        applied_identifiers.add(job_url.strip().rstrip("/"))
+                    applied_identifiers.add(comp_key)
+
+                    # 5. Temporisation humaine interactive entre deux postulations réussies
+                    if idx < len(queue) and processed_count < self.max_applications:
+                        self._interactive_safety_pause(sleep_delay)
+                else:
+                    err_text = str(result.get('error') or result.get('status') or 'Action manuelle requise')
+                    screenshot_path = result.get("screenshot")
+                    portal_url = result.get("portal_url", job_url)
+                    print(f"   ⚠️ [Action Manuelle Requise] {company} : {err_text}")
+                    print(f"   📲 [Alerte Discord] Lien direct disponible : {portal_url}")
+
+                    # Enregistrement dans le CRM Tracker sous statut 'a_finaliser_manuellement'
+                    self.record_manual_action_application(
+                        job, apply_type, err_text, portal_url, screenshot_path, cv_name=company_cv_name
+                    )
+
+                    # Alerte Discord avec lien direct pour finaliser en un clic (Salon #actions-manuelles)
+                    self.discord_notifier.notify_manual_action_required(
+                        company=company,
+                        title=title,
+                        location=location,
+                        job_url=job_url,
+                        portal_url=portal_url,
+                        reason=err_text,
+                        screenshot_path=screenshot_path,
+                        cv_name=company_cv_name,
+                        priority_score=job.get("priority_score"),
+                        recruiter_contact=recruiter_contact,
+                        outreach_message=outreach_message,
+                    )
+
+                    applied_identifiers.add(job_id)
+                    if job_url:
+                        applied_identifiers.add(job_url.strip().rstrip("/"))
+                    applied_identifiers.add(comp_key)
+                    time.sleep(1.0)
+
+            except KeyboardInterrupt:
+                raise
+            except Exception as job_err:
+                print(f"   ⚠️ [Erreur Isolée Offre {idx}/{len(queue)}] {company} — {title} : {str(job_err)[:180]}")
+                print("   ⏭️ Passage automatique à l'offre suivante (file préservée dans le checkpoint).")
                 applied_identifiers.add(job_id)
                 if job_url:
                     applied_identifiers.add(job_url.strip().rstrip("/"))
-                applied_identifiers.add(comp_key)
-
-                # 5. Temporisation humaine interactive entre deux postulations réussies
-                if idx < len(queue) and processed_count < self.max_applications:
-                    self._interactive_safety_pause(sleep_delay)
-            else:
-                err_text = str(result.get('error') or result.get('status') or 'Action manuelle requise')
-                screenshot_path = result.get("screenshot")
-                portal_url = result.get("portal_url", job_url)
-                print(f"   ⚠️ [Action Manuelle Requise] {company} : {err_text}")
-                print(f"   📲 [Alerte Discord] Lien direct disponible : {portal_url}")
-
-                # Enregistrement dans le CRM Tracker sous statut 'a_finaliser_manuellement'
-                self.record_manual_action_application(
-                    job, apply_type, err_text, portal_url, screenshot_path, cv_name=company_cv_name
-                )
-
-                # Alerte Discord avec lien direct pour finaliser en un clic (Salon #actions-manuelles)
-                self.discord_notifier.notify_manual_action_required(
-                    company=company,
-                    title=title,
-                    location=location,
-                    job_url=job_url,
-                    portal_url=portal_url,
-                    reason=err_text,
-                    screenshot_path=screenshot_path,
-                    cv_name=company_cv_name,
-                    priority_score=job.get("priority_score"),
-                    recruiter_contact=recruiter_contact,
-                    outreach_message=outreach_message,
-                )
-
-                applied_identifiers.add(job_id)
-                if job_url:
-                    applied_identifiers.add(job_url.strip().rstrip("/"))
-                applied_identifiers.add(comp_key)
-                time.sleep(1.0)
+                continue
 
         # Fin normale de la file (si pas interrompu par quota) : nettoyage du checkpoint + cache de la dernière offre
         if not hit_quota_stop:

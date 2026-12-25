@@ -72,7 +72,6 @@ class GeminiCoverLetterGenerator:
         "gemini-3.5-flash-lite",
         "gemini-3.5-flash",
         "gemini-flash-latest",
-        "gemini-1.5-flash",
     ]
 
     def __init__(
@@ -103,7 +102,13 @@ class GeminiCoverLetterGenerator:
         self.client = None
         if HAS_GOOGLE_GENAI and self.api_key:
             try:
-                self.client = genai.Client(api_key=self.api_key)
+                # Timeout HTTP strict (30s) pour empêcher tout blocage infini sur socket Gemini
+                http_opts = types.HttpOptions(timeout=30000) if hasattr(types, "HttpOptions") else None
+                self.client = (
+                    genai.Client(api_key=self.api_key, http_options=http_opts)
+                    if http_opts is not None
+                    else genai.Client(api_key=self.api_key)
+                )
             except Exception as e:
                 print(f"⚠️ [Gemini] Client genai non initialisé: {e}")
 
@@ -154,8 +159,12 @@ class GeminiCoverLetterGenerator:
                         contents=prompt,
                         config=types.GenerateContentConfig(**cfg_kwargs),
                     )
-                    text = (response.text or "").strip()
+                    try:
+                        text = (response.text or "").strip()
+                    except Exception:
+                        text = ""
                     if not text:
+                        print(f"   ⚠️ [Gemini] Réponse vide sur {m}, bascule sur le modèle suivant...")
                         continue
 
                     text = re.sub(r"^```(?:markdown|json)?\s*", "", text)
@@ -181,7 +190,12 @@ class GeminiCoverLetterGenerator:
                     }
                     print(f"   📊 [Quota & Conso Tokens] Modèle: {m} | In: {p_tok} | Out: {c_tok} | Session: {self.total_tokens_consumed} tok | Coût: 0.00 €")
                     return text
-                except Exception:
+                except Exception as gem_err:
+                    err_short = str(gem_err).replace("\n", " ")[:120]
+                    print(f"   ⚠️ [Gemini] Échec modèle {m} ({err_short}) -> bascule...")
+                    if any(k in err_short.lower() for k in ("429", "resource_exhausted", "quota", "rate")):
+                        import time as _t
+                        _t.sleep(2.0)
                     continue
 
         if HAS_LEGACY_GENAI:

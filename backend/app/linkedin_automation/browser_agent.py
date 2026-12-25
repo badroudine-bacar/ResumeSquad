@@ -143,10 +143,10 @@ def detect_offer_language(title: str = "", desc: str = "") -> str:
         return sum(1 for w in words if re.search(r'\b' + re.escape(w) + r'\b', combined))
 
     scores = {
-        "de": count_words(["und", "oder", "für", "mit", "ihre aufgaben", "wir suchen", "deine aufgaben", "praktikum", "werkstudent", "anforderungen", "kenntnisse", "bewerbung"]),
-        "nl": count_words(["wij zoeken", "jouw profiel", "functieomschrijving", "stagiair", "afstudeerstage", "afstudeeropdracht", "meeloopstage", "stageplaats", "nederlands", "opleiding", "ervaring met", "het", "voor", "digitale"]),
-        "it": count_words(["tirocinio", "ricerca", "siamo", "requisiti", "competenze", "sviluppo", "conoscenza", "lavoro", "presenza", "aziendale", "offerta", "italiano"]),
-        "es": count_words(["prácticas", "practicas", "beca", "buscamos", "requisitos", "funciones", "conocimientos", "experiencia", "español", "empresa", "estudiante", "ingeniería", "ingenieria", "datos", "inteligencia artificial"]),
+        "de": count_words(["und", "oder", "für", "mit", "ihre aufgaben", "wir suchen", "deine aufgaben", "praktikum", "werkstudent", "anforderungen", "kenntnisse", "bewerbung", "im bereich", "am standort", "innerhalb", "entwickler", "studium", "bereich", "sowie"]),
+        "nl": count_words(["wij zoeken", "jouw profiel", "functieomschrijving", "stagiair", "afstudeerstage", "afstudeeropdracht", "meeloopstage", "stageplaats", "nederlands", "opleiding", "ervaring met", "het", "voor", "digitale", "van", "een", "met", "zijn", "jij", "onze", "naar", "bij", "werken", "tijdens", "binnen", "toepassing", "praktische", "modelleren", "opdracht", "onderzoek", "kennis", "ontwikkeling"]),
+        "it": count_words(["tirocinio", "ricerca", "siamo", "requisiti", "competenze", "sviluppo", "conoscenza", "lavoro", "presenza", "aziendale", "offerta", "italiano", "per", "della", "nella"]),
+        "es": count_words(["prácticas", "practicas", "beca", "buscamos", "requisitos", "funciones", "conocimientos", "experiencia", "español", "empresa", "estudiante", "ingeniería", "ingenieria", "datos", "inteligencia artificial", "para", "sobre"]),
         "fi": count_words(["etsimme", "harjoittelija", "työtehtävät", "vaatimukset", "suomi", "osaaminen", "kokemus", "työpaikka"]),
         "da": count_words(["vi søger", "arbejdsopgaver", "kvalifikationer", "studentermedhjælper", "dansk", "studerende", "erfaring"]),
         "no": count_words(["vi søker", "sommerprosjekt", "arbeidsoppgaver", "kvalifikasjoner", "norsk", "erfaring"]),
@@ -161,11 +161,19 @@ def detect_offer_language(title: str = "", desc: str = "") -> str:
     fr_score = scores["fr"]
     has_rich_desc = len((desc or "").strip()) >= 120
 
+    # Signaux de titre 100 % non-EN/non-FR (même si la page LinkedIn contient "About the job")
+    strict_nl_title = bool(re.search(r"\b(?:meeloopstage|afstudeerstage|afstudeeropdracht|stagiair|hbo\s+stage|stageplaats|toepassing|praktische|modelleren|onderzoek|ontwikkeling|opdracht)\b", title_l))
+    strict_de_title = bool(re.search(r"\b(?:im\s+bereich|am\s+standort|innerhalb|für\s+den|abschlussarbeit|duales|ausbildung|fachinformatiker|entwickler)\b", title_l))
+    if strict_nl_title and scores["nl"] >= 2:
+        return "nl"
+    if strict_de_title and scores["de"] >= 2:
+        return "de"
+
     # Si la description existe et est clairement rédigée en anglais (ou français), ne pas rejeter à cause d'un mot-clé bilingue dans le titre
     max_other = max(scores[l] for l in ("de", "nl", "it", "es", "fi", "da", "no", "sv", "pl", "cs"))
-    if has_rich_desc and en_score >= 4 and max_other <= 2:
+    if has_rich_desc and en_score >= 4 and max_other <= 2 and not strict_nl_title and not strict_de_title:
         return "en"
-    if has_rich_desc and fr_score >= 4 and max_other <= 2:
+    if has_rich_desc and fr_score >= 4 and max_other <= 2 and not strict_nl_title and not strict_de_title:
         return "fr"
 
     # 2. Signaux explicites dans le titre (uniquement si la description n'est pas clairement EN/FR)
@@ -173,9 +181,9 @@ def detect_offer_language(title: str = "", desc: str = "") -> str:
         return "it"
     if re.search(r"\b(prácticas|practicas|beca|becario)\b", title_l):
         return "es"
-    if re.search(r"\b(praktikum|praktikant|werkstudent|abschlussarbeit|duales|ausbildung|fachinformatiker)\b", title_l):
+    if re.search(r"\b(praktikum|praktikant|werkstudent|abschlussarbeit|duales|ausbildung|fachinformatiker|im\s+bereich|am\s+standort)\b", title_l):
         return "de"
-    if re.search(r"\b(meeloopstage|afstudeerstage|afstudeeropdracht|stagiair|hbo stage|stageplaats)\b", title_l):
+    if re.search(r"\b(meeloopstage|afstudeerstage|afstudeeropdracht|stagiair|hbo stage|stageplaats|toepassing|praktische|modelleren)\b", title_l):
         return "nl"
     if re.search(r"\b(studentermedhjælper|sommerjob|praktikplads)\b", title_l):
         return "da"
@@ -1159,6 +1167,15 @@ class LinkedInBrowserAgent:
                 is_intern_card, intern_reject = is_internship_or_thesis(clean_title)
                 if not is_intern_card:
                     print(f"   🚫 [Filtre Stage] Offre CDI/Ingénieur écartée dès la liste : {clean_title} ({intern_reject})")
+                    continue
+
+                # 3b. Pré-filtre langue évidente dès la carte (évite d'ouvrir des offres 100% NL/DE/ES/IT/PL/CS)
+                # Note : laisse passer "AI Intern / Praktikum (m/w/d)" tant qu'il n'y a pas de mots allemands de phrase.
+                if re.search(
+                    r"\b(?:toepassing|praktische|modelleren|afstudeer\w*|meeloopstage|stageplaats|stagiair|im\s+bereich|am\s+standort|innerhalb|entwickler|pr[áa]cticas|becario|tirocinio|sviluppatore|diplomov[ée]|bakal[áa][řr]sk[ée]|praktyki|sta[żz])\b",
+                    clean_title.lower(),
+                ):
+                    print(f"   🚫 [Filtre Langue Carte] Offre non EN/FR écartée dès la liste : {clean_title}")
                     continue
 
                 # 4. Filtre EILCO Mobilité Internationale (Interdiction de postuler en France)
