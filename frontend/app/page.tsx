@@ -191,28 +191,28 @@ export default function Home() {
   const DEFAULT_CV_FR = {
     tailoredTitle: "Ingénieur IA, Deep Learning & MLOps — Stage PFE",
     tailoredSummary:
-      "Élève-ingénieur en dernière année à l'EILCO (spécialité IA, issu de CPGE TSI), certifié TOEIC 905/990 (C1). Expérience concrète en Deep Learning multimodal (PyTorch, ONNX INT8, Grad-CAM), pipelines MLOps (MLflow, DVC, Evidently AI) et systèmes LLM/RAG sous FastAPI et Docker. Disponible dès mars 2027 pour un stage PFE de 6 mois à l'étranger.",
+      "Élève-ingénieur en dernière année à l'EILCO (spécialité IA, CPGE TSI, TOEIC 905/990 C1). Je conçois et déploie des systèmes ML/Deep Learning évalués sur données réelles (PyTorch, ONNX INT8, MLflow, FastAPI, Docker). Citoyen UE disponible mars 2027 pour un stage PFE de 6 mois à l'étranger.",
     coverLetter: DEFAULT_COVER_LETTER_FR,
     projectBullets: [
       {
-        project: "PhaseGuard / VoxSync-Forensics — Multimodal Deepfake Forensics",
+        project: "PhaseGuard / VoxSync-Forensics — Détection Multimodale de Deepfakes",
         bullets: [
-          "Conception d'un système forensique multimodal (audio WavLM-base+ et visuel ResNet-18/BiGRU + MediaPipe ROI labiale) fusionné par Cross-Attention bidirectionnelle à 4 têtes : EER 6,37 % / AUC 0,9842 sur LAV-DF speaker-disjoint (AUC 0,9850 sous compression H.264 CRF 32 + AAC).",
-          "Quantification ONNX Runtime INT8 (-60 % taille modèle à 163 Mo, -75 % latence P95 CPU ; 88,7 ms P95 GPU) avec explicabilité Grad-CAM & spectrogramme Mel, suivi MLflow, API FastAPI Dockerisée (REST/WebSocket) et dashboard React/Vite."
+          "Pour détecter les deepfakes audio-vidéo résistant à la compression réseaux sociaux, conçu une fusion Cross-Attention 4 têtes (WavLM-base+ + ResNet-18/BiGRU sur ROI labiale MediaPipe) abaissant l'EER à 6,37 % (AUC 0,9842) sur 400 vidéos LAV-DF speaker-disjoint, contre 9,88 % (audio seul) et 31,86 % (vidéo seule) en baseline (AUC 0,9850 sous H.264 CRF 32 + AAC).",
+          "Quantifié l'inférence en ONNX Runtime INT8 (-60 % taille : 412 à 163 Mo ; -75 % latence P95 CPU : 2647 à 655 ms ; 88,7 ms P95 GPU), livré avec Grad-CAM XAI, MLflow, API FastAPI Dockerisée (REST/WebSocket), tests pytest anti-leakage et dashboard React/Vite."
         ]
       },
       {
         project: "End-to-End MLOps Churn Prediction Pipeline",
         bullets: [
-          "Conception d'un pipeline ML reproductible (Scikit-learn) avec versionnement des données sous DVC, suivi d'expériences MLflow et monitoring du data drift via Evidently AI.",
-          "Conteneurisation Docker d'une API d'inférence FastAPI/Uvicorn avec validation Pydantic v2 et tests automatisés Pytest/HTTPX sous GitHub Actions CI/CD."
+          "Pour éviter la dérive silencieuse des modèles en production, construit un pipeline reproductible Scikit-learn avec versionnement DVC, suivi MLflow et détection automatique de data drift sous Evidently AI.",
+          "Déployé l'API d'inférence FastAPI/Uvicorn conteneurisée (Docker, Pydantic v2) et validée par tests d'intégration Pytest/HTTPX automatisés sur GitHub Actions CI/CD."
         ]
       },
       {
-        project: "Antigravity — Autonomous LLM & RAG Pipeline",
+        project: "Antigravity / ResumeSquad — Pipeline LLM & Agent Navigateur",
         bullets: [
-          "Conception d'un pipeline automatisé de matching d'offres et de génération de documents sous Google Gemini API, schémas JSON stricts et Few-Shot Prompting, assurant 100% de compilation LaTeX sans hallucination.",
-          "Développement d'un agent navigateur Playwright, synchronisation Supabase temps réel et dashboard Next.js/TypeScript déployé sur Vercel."
+          "Pour automatiser l'adaptation de CV sans hallucination ni erreur de compilation, construit un pipeline LLM (Gemini API, schémas JSON Pydantic v2 stricts, few-shot) garantissant 100 % de compilation LaTeX valide.",
+          "Livré un worker Playwright anti-faux-positifs, synchronisation temps réel Supabase PostgreSQL et dashboard Next.js/TypeScript déployé sur Vercel."
         ]
       }
     ]
@@ -221,28 +221,28 @@ export default function Home() {
   const DEFAULT_CV_EN = {
     tailoredTitle: "AI, Deep Learning & MLOps Engineer Intern (PFE)",
     tailoredSummary:
-      "Final-year MSc Computer Engineering student at EILCO specializing in Artificial Intelligence (CPGE TSI background, TOEIC 905/990 C1). Hands-on experience building multimodal PyTorch/ONNX models, reproducible MLOps pipelines (MLflow, DVC, Evidently AI), LLM/RAG systems, and Dockerized FastAPI backends. EU citizen available March 2027 for a 6-month internship.",
+      "Final-year MSc Computer Engineering student at EILCO specializing in AI (CPGE TSI background, TOEIC 905/990 C1). I build and ship evaluated ML/Deep Learning systems end-to-end (PyTorch, ONNX INT8, MLflow, FastAPI, Docker). EU citizen available March 2027 for a 6-month internship.",
     coverLetter: DEFAULT_COVER_LETTER_EN,
     projectBullets: [
       {
         project: "PhaseGuard / VoxSync-Forensics — Multimodal Deepfake Forensics",
         bullets: [
-          "Built a multimodal deepfake detection system fusing WavLM-base+ audio and ResNet-18/BiGRU MediaPipe lip-ROI encoders via 4-head Bidirectional Cross-Attention, achieving 6.37% EER / 0.9842 AUC on speaker-disjoint LAV-DF (and 0.9850 AUC under H.264 CRF 32 + AAC compression).",
-          "Quantized inference to ONNX Runtime INT8 (-60% model size to 163 MB, -75% CPU P95 latency; 88.7 ms P95 on GPU) with Grad-CAM & Mel-spectrogram XAI overlays, MLflow tracking, Dockerized FastAPI (REST/WebSocket), and a React/Vite dashboard."
+          "To catch lip-sync & voice deepfakes surviving social-media compression, built a 4-head Cross-Attention fusion (WavLM-base+ audio + ResNet-18/BiGRU MediaPipe lip-ROI) cutting EER to 6.37% (0.9842 AUC) on 400 speaker-disjoint LAV-DF videos vs 9.88% audio-only and 31.86% video-only baselines (holding 0.9850 AUC under H.264 CRF 32 + AAC).",
+          "Quantized inference to ONNX Runtime INT8, cutting model size 60% (412 to 163 MB) and CPU P95 latency 75% (2647 to 655 ms; 88.7 ms GPU P95), shipped with Grad-CAM & Mel-spectrogram XAI, MLflow tracking, Dockerized FastAPI (REST/WebSocket), pytest anti-leakage checks, and React/Vite."
         ]
       },
       {
         project: "End-to-End MLOps Churn Prediction Pipeline",
         bullets: [
-          "Built a reproducible Scikit-learn training pipeline with DVC dataset versioning, MLflow experiment tracking, and Evidently AI data-drift monitoring.",
-          "Containerized a FastAPI/Uvicorn inference API in Docker with Pydantic v2 validation and automated Pytest/HTTPX CI tests via GitHub Actions."
+          "To prevent silent model degradation in production, built a reproducible Scikit-learn training pipeline with DVC dataset versioning, MLflow experiment tracking, and Evidently AI automated data-drift monitoring.",
+          "Shipped a containerized FastAPI/Uvicorn inference API (Docker, Pydantic v2) validated by automated Pytest/HTTPX integration tests on GitHub Actions CI/CD."
         ]
       },
       {
-        project: "Antigravity — Autonomous LLM & RAG Pipeline",
+        project: "Antigravity / ResumeSquad — Autonomous LLM & Browser Agent",
         bullets: [
-          "Engineered an automated job-matching and document-generation pipeline using Google Gemini API, structured JSON schemas, and few-shot prompting to enforce 100% LaTeX compilation compliance without hallucinations.",
-          "Built a Playwright browser automation worker, real-time Supabase PostgreSQL sync, and a Next.js/TypeScript web dashboard deployed on Vercel."
+          "To eliminate manual CV tailoring and broken LaTeX builds, built an LLM pipeline (Gemini API, strict Pydantic v2 JSON schemas, few-shot prompting) enforcing 100% valid LaTeX output without fabricated facts.",
+          "Shipped a Playwright browser worker with anti-false-positive filters, real-time Supabase PostgreSQL sync, and a Next.js/TypeScript web dashboard deployed on Vercel."
         ]
       }
     ]
@@ -1127,15 +1127,15 @@ Profil requis :
     const technicalSkillsSection = isEn
       ? `\\section{Technical Skills}
 \\begin{itemize}[leftmargin=1.2em, itemsep=0.5pt, topsep=1pt, parsep=0pt, partopsep=0pt]
-    \\item \\textbf{Languages:} Python, C\\#, TypeScript, SQL, PHP
-    \\item \\textbf{AI \\& Machine Learning:} PyTorch, ONNX Runtime (INT8/FP32), TensorFlow Lite, Hugging Face (WavLM), Scikit-learn, Computer Vision (MediaPipe, Grad-CAM XAI, ML Kit OCR), RAG Pipelines, Word2Vec / Gensim, LLM Orchestration
-    \\item \\textbf{Backend, MLOps \\& Cloud:} FastAPI, .NET Core, Next.js / React, Docker, MLflow, DVC, Evidently AI, Pytest, GCP (Firestore, Cloud Functions), Supabase, Git, CI/CD, Linux/WSL2
+    \\item \\textbf{Languages:} Python, TypeScript, SQL, C\\#
+    \\item \\textbf{AI \\& ML:} PyTorch, ONNX Runtime (INT8/FP32), Hugging Face (WavLM), Scikit-learn, Computer Vision (MediaPipe, Grad-CAM, ML Kit OCR), LLM/RAG Pipelines
+    \\item \\textbf{Backend, MLOps \\& Cloud:} FastAPI, Docker, MLflow, DVC, Evidently AI, Next.js / React, Pytest, GCP (Firestore, Cloud Functions), Supabase, GitHub Actions CI/CD, Linux
 \\end{itemize}`
       : `\\section{Compétences Techniques}
 \\begin{itemize}[leftmargin=1.2em, itemsep=0.5pt, topsep=1pt, parsep=0pt, partopsep=0pt]
-    \\item \\textbf{Langages :} Python, C\\#, TypeScript, SQL, PHP
-    \\item \\textbf{IA \\& Machine Learning :} PyTorch, ONNX Runtime (INT8/FP32), TensorFlow Lite, Hugging Face (WavLM), Scikit-learn, Vision par Ordinateur (MediaPipe, Grad-CAM XAI, ML Kit OCR), Pipelines RAG, Word2Vec / Gensim, Orchestration LLM
-    \\item \\textbf{Backend, MLOps \\& Cloud :} FastAPI, .NET Core, Next.js / React, Docker, MLflow, DVC, Evidently AI, Pytest, GCP (Firestore, Cloud Functions), Supabase, Git, CI/CD, Linux/WSL2
+    \\item \\textbf{Langages :} Python, TypeScript, SQL, C\\#
+    \\item \\textbf{IA \\& ML :} PyTorch, ONNX Runtime (INT8/FP32), Hugging Face (WavLM), Scikit-learn, Vision par Ordinateur (MediaPipe, Grad-CAM, ML Kit OCR), Pipelines LLM/RAG
+    \\item \\textbf{Backend, MLOps \\& Cloud :} FastAPI, Docker, MLflow, DVC, Evidently AI, Next.js / React, Pytest, GCP (Firestore, Cloud Functions), Supabase, GitHub Actions CI/CD, Linux
 \\end{itemize}`;
 
     const educationSection = isEn
@@ -1170,31 +1170,23 @@ Profil requis :
 \\textbf{Founder \\& Lead Software Developer (Entrepreneurial Internship PÉPITE)} \\hfill Jun 2026 -- Sep 2026 \\\\
 \\textit{Étiquette Jaune (Startup / Micro-enterprise)}
 \\begin{itemize}[leftmargin=1.2em, itemsep=0.5pt, topsep=1pt, parsep=0pt, partopsep=0pt]
-    \\item Deployed on-device Computer Vision OCR using Google ML Kit Text Recognition for real-time mobile processing.
-    \\item Engineered a serverless backend using Google Cloud Firestore, Cloud Functions, and TypeScript for real-time data synchronization.
+    \\item To extract product and price data on mobile without cloud vision API latency or cost, built an on-device OCR pipeline with Google ML Kit Text Recognition.
+    \\item Shipped the serverless TypeScript backend on GCP (Cloud Functions, Firestore) with Firebase Auth (JWT custom claims) and Stripe payment flows.
 \\end{itemize}`
       : `\\section{Expérience Professionnelle}
 \\noindent
 \\textbf{Fondateur \\& Développeur Lead (Stage Entrepreneurial PÉPITE)} \\hfill Juin 2026 -- Sept 2026 \\\\
 \\textit{Étiquette Jaune (Micro-entreprise)}
 \\begin{itemize}[leftmargin=1.2em, itemsep=0.5pt, topsep=1pt, parsep=0pt, partopsep=0pt]
-    \\item Déploiement de modèles de vision par ordinateur (Google ML Kit OCR) sur mobile pour l'extraction de texte en temps réel.
-    \\item Développement d'un backend serverless sur Google Cloud Firestore, Cloud Functions et TypeScript assurant la synchronisation des données.
+    \\item Pour extraire prix et étiquettes sur mobile sans coût ni latence d'API cloud, conçu un pipeline OCR embarqué sous Google ML Kit Text Recognition.
+    \\item Livré le backend serverless TypeScript sur GCP (Cloud Functions, Firestore) avec authentification Firebase (JWT custom claims) et flux Stripe.
 \\end{itemize}`;
 
     const interestsSection = isEn
-      ? `\\section{Interests \\& Community Engagement}
-\\begin{itemize}[leftmargin=1.2em, itemsep=0.5pt, topsep=1pt, parsep=0pt, partopsep=0pt]
-    \\item \\textbf{Game Modding \\& Video Games:} Gameplay mechanics reverse-engineering, scripting, and data structures.
-    \\item \\textbf{Strategy Games \\& Competitive TCG:} Active player in competitive One Piece TCG tournaments (probabilistic decision-making).
-    \\item \\textbf{Community Engagement \\& First Aid:} Volunteer in non-profit community associations \\& Certified in First Aid (PSC1).
-\\end{itemize}`
-      : `\\section{Centres d'Intérêt \\& Engagement Associatif}
-\\begin{itemize}[leftmargin=1.2em, itemsep=0.5pt, topsep=1pt, parsep=0pt, partopsep=0pt]
-    \\item \\textbf{Modding \\& Jeux Vidéo :} Analyse et rétro-ingénierie de mécaniques de gameplay, scripting et structures de données.
-    \\item \\textbf{Jeux de Stratégie \\& TCG Compétitif :} Participation aux tournois officiels One Piece TCG (calculs de probabilités).
-    \\item \\textbf{Engagement Associatif \\& Secourisme :} Bénévole en association d'entraide \\& Titulaire du Brevet de Premiers Secours (PSC1).
-\\end{itemize}`;
+      ? `\\section{Interests}
+\\small \\textbf{Game Modding:} Reverse-engineering gameplay mechanics \\& scripting $\\cdot$ \\textbf{Competitive TCG:} One Piece TCG tournaments (probabilistic decision-making) $\\cdot$ \\textbf{First Aid:} Certified PSC1 \\& non-profit volunteer.`
+      : `\\section{Centres d'Intérêt}
+\\small \\textbf{Modding :} Rétro-ingénierie de mécaniques de jeu \\& scripting $\\cdot$ \\textbf{TCG Compétitif :} Tournois One Piece TCG (probabilités) $\\cdot$ \\textbf{Secourisme :} Brevet PSC1 \\& bénévolat associatif.`;
 
     const availabilityLine = isEn
       ? "Available March 2027 -- 6-Month End-of-Studies Internship (PFE)"
@@ -1239,9 +1231,7 @@ Profil requis :
 \\noindent
 \\small ${activeSummary}
 
-${technicalSkillsSection}
-
-${educationSection}
+${experienceSection}
 
 ${projectsSectionTitle}
 ${topProjects
@@ -1254,7 +1244,9 @@ ${p.bullets.map((b) => `    \\item ${b}`).join("\n")}
   )
   .join("\n")}
 
-${experienceSection}
+${technicalSkillsSection}
+
+${educationSection}
 
 ${interestsSection}
 
@@ -4679,73 +4671,44 @@ ${formattedParagraphs}
           </div>
         </div>
 
-        {/* Profil / Accroche */}
+        {/* Profil / Accroche (court pour garder Expérience + Top Projets dans le premier tiers) */}
         <div className="space-y-0.5 break-inside-avoid">
-          <h2 className="text-xs font-bold text-blue-900 uppercase tracking-wider border-b border-gray-300 pb-0.5">
-            {effectiveIsEn ? "Professional Summary" : "Profil Professionnel"}
-          </h2>
           <p className="text-[10px] text-gray-800 leading-normal text-justify">
             {printSummary}
           </p>
         </div>
 
-        {/* Compétences Techniques ATS */}
+        {/* 1. Expérience Professionnelle (Premier tiers) */}
         <div className="space-y-0.5 break-inside-avoid">
           <h2 className="text-xs font-bold text-blue-900 uppercase tracking-wider border-b border-gray-300 pb-0.5">
-            {effectiveIsEn ? "Technical Skills" : "Compétences Techniques"}
+            {effectiveIsEn ? "Professional Experience" : "Expérience Professionnelle"}
           </h2>
-          <div className="text-[9.5px] text-gray-800 space-y-0.5">
-            <div>
-              <span className="font-semibold text-gray-900">{effectiveIsEn ? "Languages: " : "Langages : "}</span>
-              <span>Python, C#, TypeScript, SQL, PHP</span>
+          <div className="space-y-0.5 text-[10px]">
+            <div className="flex justify-between items-baseline font-semibold text-[10.5px] text-gray-900">
+              <span>{effectiveIsEn ? "Founder & Lead Software Developer (Entrepreneurial Internship PÉPITE)" : "Fondateur & Développeur Lead (Stage Entrepreneurial PÉPITE)"}</span>
+              <span className="text-gray-600 font-normal">{effectiveIsEn ? "Jun 2026 – Sep 2026" : "Juin 2026 – Sept 2026"}</span>
             </div>
-            <div>
-              <span className="font-semibold text-gray-900">{effectiveIsEn ? "AI & Machine Learning: " : "IA & Machine Learning : "}</span>
-              <span>PyTorch, ONNX Runtime (INT8/FP32), TensorFlow Lite, Hugging Face (WavLM), Scikit-learn, Computer Vision (MediaPipe, Grad-CAM XAI, ML Kit OCR), RAG Pipelines, Word2Vec / Gensim, LLM Orchestration</span>
-            </div>
-            <div>
-              <span className="font-semibold text-gray-900">{effectiveIsEn ? "Backend, MLOps & Cloud: " : "Backend, MLOps & Cloud : "}</span>
-              <span>FastAPI, .NET Core, Next.js / React, Docker, MLflow, DVC, Evidently AI, Pytest, GCP (Firestore, Cloud Functions), Supabase, Git, CI/CD, Linux/WSL2</span>
-            </div>
+            <div className="italic text-gray-700 text-[9.5px]">Étiquette Jaune (Micro-entreprise)</div>
+            <ul className="list-disc list-inside space-y-0.5 text-gray-800 text-[9.5px]">
+              {effectiveIsEn ? (
+                <>
+                  <li className="leading-normal">To extract product and price data on mobile without cloud vision API latency or cost, built an on-device OCR pipeline with Google ML Kit Text Recognition.</li>
+                  <li className="leading-normal">Shipped the serverless TypeScript backend on GCP (Cloud Functions, Firestore) with Firebase Auth (JWT custom claims) and Stripe payment flows.</li>
+                </>
+              ) : (
+                <>
+                  <li className="leading-normal">Pour extraire prix et étiquettes sur mobile sans coût ni latence d&apos;API cloud, conçu un pipeline OCR embarqué sous Google ML Kit Text Recognition.</li>
+                  <li className="leading-normal">Livré le backend serverless TypeScript sur GCP (Cloud Functions, Firestore) avec authentification Firebase (JWT custom claims) et flux Stripe.</li>
+                </>
+              )}
+            </ul>
           </div>
         </div>
 
-        {/* Formation & Certifications */}
+        {/* 2. Projets Techniques (Top 3 dans le premier tiers / milieu de page) */}
         <div className="space-y-0.5 break-inside-avoid">
           <h2 className="text-xs font-bold text-blue-900 uppercase tracking-wider border-b border-gray-300 pb-0.5">
-            {effectiveIsEn ? "Education & Certifications" : "Formation & Certifications"}
-          </h2>
-          <div className="space-y-0.5 text-[10px] text-gray-800">
-            <div className="flex justify-between items-baseline font-semibold text-[10.5px]">
-              <span>{effectiveIsEn ? "Master of Science in Computer Engineering — Major in Artificial Intelligence" : "Diplôme d'Ingénieur Informatique — Parcours Intelligence Artificielle"}</span>
-              <span className="text-gray-600 font-normal">2024 - 2027</span>
-            </div>
-            <div className="italic text-gray-700 text-[9.5px]">
-              {effectiveIsEn ? "EILCO Graduate School of Engineering, Calais, France" : "EILCO (École d'Ingénieurs du Littoral Côte d'Opale), Calais, France"}
-            </div>
-            <div className="text-[9.5px] text-gray-600 leading-normal">
-              {effectiveIsEn
-                ? "Final year (ING3 / MSc). Specialization in Deep Learning, Computer Vision, Machine Learning, MLOps, CI/CD, Advanced Databases."
-                : "Dernière année (ING3). Spécialisation en Deep Learning, Vision par Ordinateur, Machine Learning, MLOps, CI/CD, Bases de Données Avancées."}
-            </div>
-
-            <div className="flex justify-between items-baseline font-semibold text-[10.5px] pt-1">
-              <span>{effectiveIsEn ? "Preparatory Classes for Grandes Écoles (CPGE TSI)" : "Classes Préparatoires aux Grandes Écoles (CPGE TSI)"}</span>
-              <span className="text-gray-600 font-normal">2022 - 2024</span>
-            </div>
-            <div className="italic text-gray-700 text-[9.5px]">Lycée Antonin Artaud, Marseille, France</div>
-
-            <div className="flex justify-between items-baseline font-semibold text-[10px] pt-1">
-              <span>{effectiveIsEn ? "English Certification: TOEIC Listening & Reading" : "Certification Anglais : TOEIC Listening & Reading"}</span>
-              <span className="text-blue-900 font-bold">905 / 990 (CEFR C1 Level)</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Projets Techniques */}
-        <div className="space-y-0.5 break-inside-avoid">
-          <h2 className="text-xs font-bold text-blue-900 uppercase tracking-wider border-b border-gray-300 pb-0.5">
-            {effectiveIsEn ? "Technical Projects" : "Projets Techniques"}
+            {effectiveIsEn ? "Selected Engineering Projects" : "Projets d'Ingénierie Sélectionnés"}
           </h2>
           <div className="space-y-1.5 text-[10px]">
             {printBullets.slice(0, 3).map((proj, idx) => (
@@ -4761,51 +4724,60 @@ ${formattedParagraphs}
           </div>
         </div>
 
-        {/* Expérience Professionnelle */}
+        {/* 3. Compétences Techniques Défendables (resserrées, sans surcharge) */}
         <div className="space-y-0.5 break-inside-avoid">
           <h2 className="text-xs font-bold text-blue-900 uppercase tracking-wider border-b border-gray-300 pb-0.5">
-            {effectiveIsEn ? "Professional Experience" : "Expérience Professionnelle"}
+            {effectiveIsEn ? "Technical Skills" : "Compétences Techniques"}
           </h2>
-          <div className="space-y-0.5 text-[10px]">
-            <div className="flex justify-between items-baseline font-semibold text-[10.5px] text-gray-900">
-              <span>{effectiveIsEn ? "Founder & Lead Software Developer (Entrepreneurial Internship PÉPITE)" : "Fondateur & Développeur Lead (Stage Entrepreneurial PÉPITE)"}</span>
-              <span className="text-gray-600 font-normal">{effectiveIsEn ? "Jun 2026 – Sep 2026" : "Juin 2026 – Sept 2026"}</span>
+          <div className="text-[9.5px] text-gray-800 space-y-0.5">
+            <div>
+              <span className="font-semibold text-gray-900">{effectiveIsEn ? "Languages: " : "Langages : "}</span>
+              <span>Python, TypeScript, SQL, C#</span>
             </div>
-            <div className="italic text-gray-700 text-[9.5px]">Étiquette Jaune (Micro-entreprise)</div>
-            <ul className="list-disc list-inside space-y-0.5 text-gray-800 text-[9.5px]">
-              {effectiveIsEn ? (
-                <>
-                  <li className="leading-normal">Deployed on-device Computer Vision OCR using Google ML Kit Text Recognition for real-time mobile processing.</li>
-                  <li className="leading-normal">Engineered a serverless backend using Google Cloud Firestore, Cloud Functions, and TypeScript for real-time data synchronization.</li>
-                </>
-              ) : (
-                <>
-                  <li className="leading-normal">Déploiement de modèles de vision par ordinateur (Google ML Kit OCR) sur mobile pour l&apos;extraction de texte en temps réel.</li>
-                  <li className="leading-normal">Développement d&apos;un backend serverless sur Google Cloud Firestore, Cloud Functions et TypeScript assurant la synchronisation des données.</li>
-                </>
-              )}
-            </ul>
+            <div>
+              <span className="font-semibold text-gray-900">{effectiveIsEn ? "AI & ML: " : "IA & ML : "}</span>
+              <span>PyTorch, ONNX Runtime (INT8/FP32), Hugging Face (WavLM), Scikit-learn, Computer Vision (MediaPipe, Grad-CAM, ML Kit OCR), LLM/RAG Pipelines</span>
+            </div>
+            <div>
+              <span className="font-semibold text-gray-900">{effectiveIsEn ? "Backend, MLOps & Cloud: " : "Backend, MLOps & Cloud : "}</span>
+              <span>FastAPI, Docker, MLflow, DVC, Evidently AI, Next.js / React, Pytest, GCP (Firestore, Cloud Functions), Supabase, GitHub Actions CI/CD, Linux</span>
+            </div>
           </div>
         </div>
 
-        {/* Centres d'intérêt & Engagement Associatif */}
+        {/* 4. Formation & Certifications */}
         <div className="space-y-0.5 break-inside-avoid">
           <h2 className="text-xs font-bold text-blue-900 uppercase tracking-wider border-b border-gray-300 pb-0.5">
-            {effectiveIsEn ? "Interests & Community Engagement" : "Centres d'Intérêt & Engagement Associatif"}
+            {effectiveIsEn ? "Education & Certifications" : "Formation & Certifications"}
           </h2>
-          <div className="space-y-1 text-[9.5px] text-gray-800 leading-normal">
-            <div>
-              <span className="font-semibold text-gray-900">{effectiveIsEn ? "Game Modding & Video Games:" : "Modding & Jeux Vidéo :"} </span>
-              <span>{effectiveIsEn ? "Passionate about video games and modding (gameplay mechanics reverse-engineering, scripting, data structures)." : "Passionné de jeux vidéo et de modding (analyse et rétro-ingénierie de mécaniques de gameplay, scripting, structures de données)."}</span>
+          <div className="space-y-0.5 text-[10px] text-gray-800">
+            <div className="flex justify-between items-baseline font-semibold text-[10.5px]">
+              <span>{effectiveIsEn ? "Master of Science in Computer Engineering — Major in Artificial Intelligence" : "Diplôme d'Ingénieur Informatique — Parcours Intelligence Artificielle"}</span>
+              <span className="text-gray-600 font-normal">2024 - 2027</span>
             </div>
-            <div>
-              <span className="font-semibold text-gray-900">{effectiveIsEn ? "Strategy Games & Competitive TCG:" : "Jeux de Stratégie & TCG Compétitif :"} </span>
-              <span>{effectiveIsEn ? "Active strategy gamer and competitive One Piece TCG tournament player (game theory, deck optimization, probabilistic decision-making)." : "Pratique active de jeux de stratégie et tournois compétitifs One Piece TCG (théorie des jeux, optimisation de deck, calculs probabilistes)."}</span>
+            <div className="italic text-gray-700 text-[9.5px]">
+              {effectiveIsEn ? "EILCO Graduate School of Engineering, Calais, France" : "EILCO (École d'Ingénieurs du Littoral Côte d'Opale), Calais, France"}
             </div>
-            <div>
-              <span className="font-semibold text-gray-900">{effectiveIsEn ? "Community Engagement & First Aid:" : "Engagement Associatif & Secourisme :"} </span>
-              <span>{effectiveIsEn ? "Volunteer intern in non-profit community associations (field coordination, teamwork) & Certified in First Aid (PSC1 / Emergency Response)." : "Stagiaire bénévole en association d'entraide (animation, coordination terrain, esprit d'équipe) & Titulaire du Brevet de Premiers Secours (PSC1)."}</span>
+            <div className="flex justify-between items-baseline font-semibold text-[10px] pt-0.5">
+              <span>{effectiveIsEn ? "Preparatory Classes for Grandes Écoles (CPGE TSI) — Lycée Antonin Artaud, Marseille" : "Classes Préparatoires aux Grandes Écoles (CPGE TSI) — Lycée Antonin Artaud, Marseille"}</span>
+              <span className="text-gray-600 font-normal">2022 - 2024</span>
             </div>
+            <div className="flex justify-between items-baseline font-semibold text-[10px] pt-0.5">
+              <span>{effectiveIsEn ? "English Certification: TOEIC Listening & Reading" : "Certification Anglais : TOEIC Listening & Reading"}</span>
+              <span className="text-blue-900 font-bold">905 / 990 (CEFR C1)</span>
+            </div>
+          </div>
+        </div>
+
+        {/* 5. Centres d'intérêt (compact 1 ligne) */}
+        <div className="space-y-0.5 break-inside-avoid">
+          <h2 className="text-xs font-bold text-blue-900 uppercase tracking-wider border-b border-gray-300 pb-0.5">
+            {effectiveIsEn ? "Interests" : "Centres d'Intérêt"}
+          </h2>
+          <div className="text-[9.5px] text-gray-800 leading-normal">
+            {effectiveIsEn
+              ? "Game Modding (reverse-engineering gameplay mechanics & scripting) • Competitive One Piece TCG (probabilistic decision-making) • Certified First Aid (PSC1) & non-profit volunteer."
+              : "Modding jeux vidéo (rétro-ingénierie & scripting) • Tournois One Piece TCG (probabilités) • Brevet de Premiers Secours (PSC1) & bénévolat associatif."}
           </div>
         </div>
       </div>

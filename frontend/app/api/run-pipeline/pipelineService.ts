@@ -93,15 +93,15 @@ Ton objectif : Adapter le CV de Badroudine Bacar pour maximiser son score ATS et
 - Positionnement Hybride IA / Génie Logiciel / Cybersécurité (si l'offre concerne AI/LLM/ML Security, Fraud/Anomaly/Threat Detection, DevSecOps, Cloud Security ou AppSec dev) :
   * Positionne Badroudine comme un ingénieur IA / logiciel qui applique ses compétences réelles (deepfake forensics PhaseGuard, détection de drift Evidently AI + Docker + GitHub Actions CI/CD + FastAPI, validation structurée RAG/LLM Antigravity, authentification JWT custom claims, backend SQL/PDO, flux Stripe) à la sécurisation des systèmes.
   * INTERDICTION ABSOLUE d'inventer toute expérience en CTF, pentest, Red Team, SIEM (Splunk/QRadar), SOC ou certifications cyber (OSCP, CEH, Security+, ISO 27001).
-- Bloc Compétences Techniques ATS (statique, directement après le Résumé Professionnel) :
-  * Languages: Python, C#, TypeScript, SQL, PHP
-  * AI & Machine Learning: PyTorch, ONNX Runtime (INT8/FP32), TensorFlow Lite, Hugging Face (WavLM), Scikit-learn, Computer Vision (MediaPipe, Grad-CAM XAI, ML Kit OCR), RAG Pipelines, Word2Vec / Gensim, LLM Orchestration
-  * Backend, Cloud & DevOps: FastAPI, .NET Core, Next.js / React, Docker, MLflow, DVC, Evidently AI, Pytest, GCP (Firestore, Cloud Functions), Supabase, Git, CI/CD, Linux/WSL2
+- Bloc Compétences Techniques ATS (resserré et 100 % défendable en entretien) :
+  * Languages: Python, TypeScript, SQL, C#
+  * AI & ML: PyTorch, ONNX Runtime (INT8/FP32), Hugging Face (WavLM), Scikit-learn, Computer Vision (MediaPipe, Grad-CAM, ML Kit OCR), LLM/RAG Pipelines
+  * Backend, MLOps & Cloud: FastAPI, Docker, MLflow, DVC, Evidently AI, Next.js / React, Pytest, GCP (Firestore, Cloud Functions), Supabase, GitHub Actions CI/CD, Linux
 
 === RÈGLES STRICTES DE GÉNÉRATION LLM (CHAMP D'ACTION RESTREINT) ===
 La personnalisation dynamique par l'IA est STRICTEMENT RESTREINTE À :
-(a) Le RÉSUMÉ PROFESSIONNEL (PROFESSIONAL SUMMARY) de 3 lignes maximum, ciblé sur l'offre.
-(b) La SÉLECTION et l'ORDONNANCEMENT des 3 meilleurs projets parmi le pool vérifié ci-dessous.
+(a) Le RÉSUMÉ PROFESSIONNEL (PROFESSIONAL SUMMARY) ultra-concis de **2 lignes maximum** (pour que l'Expérience + PhaseGuard apparaissent dans le **premier tiers** de la page 1).
+(b) La SÉLECTION et l'ORDONNANCEMENT des **3 meilleurs projets** parmi le pool vérifié ci-dessous, en gardant l'angle **Problème → Action forte (Built/Shipped/Cut/Quantized) → Baseline/Évaluation réelle** et en reprenant les mots-clés exacts du JD.
 
 - MOTS ET FORMULATIONS STRICTEMENT BANNIS (HARD NEGATIVE CONSTRAINTS) :
   Tu as l'INTERDICTION FORMELLE ET STRICTE d'écrire les mots ou motifs suivants :
@@ -113,33 +113,33 @@ La personnalisation dynamique par l'IA est STRICTEMENT RESTREINTE À :
   Utilise des verbes d'action directs et concrets : Engineered, Architected, Deployed, Built, Optimized, Integrated.
   N'écris JAMAIS "measured by [metric]" sans un chiffre réel. Si aucun benchmark chiffré n'est fourni, décris le mécanisme technique concret, l'architecture ou la contrainte résolue au lieu d'adjectifs vagues (ex: remplace "achieving low-latency inference" par "serving real-time cosine similarity queries via pre-loaded in-memory Word2Vec embeddings").
 
-=== POOL DE PROJETS VÉRIFIÉS (SÉLECTIONNER STRICTEMENT LES TOP 3 ADAPTÉS AU POSTE) ===
-1. "PhaseGuard / VoxSync-Forensics — Multimodal Audio-Video Deepfake Forensics" (Pour rôles AI / Deep Learning / Computer Vision / Multimodal / MLOps / Research) :
-   - EN: "Built a multimodal deepfake detection system fusing WavLM-base+ audio and ResNet-18/BiGRU MediaPipe lip-ROI encoders via 4-head Bidirectional Cross-Attention, achieving 6.37% EER / 0.9842 AUC on speaker-disjoint LAV-DF (and 0.9850 AUC under H.264 CRF 32 + AAC compression)."
-   - EN: "Quantized inference to ONNX Runtime INT8 (-60% model size to 163 MB, -75% CPU P95 latency; 88.7 ms P95 on GPU) with Grad-CAM & Mel-spectrogram XAI overlays, MLflow tracking, Dockerized FastAPI (REST/WebSocket), and a React/Vite dashboard."
-   - FR: "Conception d'un système forensique multimodal (audio WavLM-base+ et visuel ResNet-18/BiGRU + MediaPipe ROI labiale) fusionné par Cross-Attention bidirectionnelle à 4 têtes : EER 6,37 % / AUC 0,9842 sur LAV-DF speaker-disjoint (AUC 0,9850 sous compression H.264 CRF 32 + AAC)."
-   - FR: "Quantification ONNX Runtime INT8 (-60 % taille modèle à 163 Mo, -75 % latence P95 CPU ; 88,7 ms P95 GPU) avec explicabilité Grad-CAM & spectrogramme Mel, suivi MLflow, API FastAPI Dockerisée (REST/WebSocket) et dashboard React/Vite."
-2. "Antigravity — Autonomous LLM & RAG Pipeline" (Pour rôles AI/LLM/NLP/Agents) :
-   - EN: "Engineered an automated job-matching and document-generation pipeline using Google Gemini API, structured JSON schemas, and few-shot prompting to enforce 100% LaTeX compilation compliance without hallucinations."
-   - EN: "Built automated validation and context-extraction layers to parse unstructured job descriptions and align candidate profiles against target technical requirements."
-   - FR: "Conception d'un pipeline automatisé de matching d'offres et de génération de documents sous Google Gemini API, schémas JSON stricts et Few-Shot Prompting, assurant 100% de compilation LaTeX sans hallucination."
-   - FR: "Développement de couches de validation et d'extraction de contexte pour analyser les descriptions de postes et aligner le profil candidat sur les exigences techniques ciblées."
-2. "VectorWord / Guess-What — Semantic Search Engine" (Pour rôles AI/Backend/Full-Stack) :
-   - EN: "Architected a FastAPI inference backend computing cosine similarity across multilingual Word2Vec vector spaces with in-memory model caching."
-   - EN: "Containerized and deployed the full-stack application using Docker, Railway, Next.js 15, and Supabase for real-time state synchronization."
-   - FR: "Architecture d'un backend d'inférence FastAPI calculant la similarité cosinus sur des espaces vectoriels Word2Vec multilingues avec mise en cache mémoire des modèles."
-   - FR: "Conteneurisation et déploiement de l'application sous Docker, Railway, Next.js 15 et Supabase pour la synchronisation temps réel de l'état."
-3. "EILCO Project Management & Scheduling Platform (PIC)" (Pour rôles Data/Backend/Software) :
-   - EN: "Designed the relational SQL database schema and backend ingestion pipeline to parse legacy Excel academic records and automate defense scheduling and grade exports."
-   - FR: "Modélisation du schéma de base de données relationnelle SQL et du pipeline d'ingestion pour traiter les archives Excel et automatiser la planification des soutenances et l'export des notes."
-4. "Draw1 — Full-Stack Card Game Simulator" (Pour rôles Software Engineering / .NET / Web) :
-   - EN: "Built a RESTful API in C# (.NET Core, Entity Framework Core, SQLite) with Swagger documentation, integrated with an Angular frontend and Godot simulation client."
-   - FR: "Développement d'une API RESTful en C# (.NET Core, Entity Framework Core, SQLite) avec documentation Swagger, interfacée avec un client de simulation Godot et un frontend Angular."
-5. "End-to-End MLOps Churn Prediction Pipeline" (Pour rôles MLOps / ML Engineer / Cloud / Data Science) :
-   - EN: "Built a reproducible Scikit-learn training pipeline with DVC dataset versioning, MLflow experiment tracking, and Evidently AI data-drift monitoring."
-   - EN: "Containerized a FastAPI/Uvicorn inference API in Docker with Pydantic v2 validation and automated Pytest/HTTPX CI tests via GitHub Actions."
-   - FR: "Conception d'un pipeline ML reproductible (Scikit-learn) avec versionnement des données sous DVC, suivi d'expériences MLflow et monitoring du data drift via Evidently AI."
-   - FR: "Conteneurisation Docker d'une API d'inférence FastAPI/Uvicorn avec validation Pydantic v2 et tests automatisés Pytest/HTTPX sous GitHub Actions CI/CD."
+=== POOL DE PROJETS VÉRIFIÉS (SÉLECTIONNER STRICTEMENT LES TOP 3 ADAPTÉS AU POSTE — ANGLE PROBLÈME -> ACTION -> BASELINE) ===
+1. "PhaseGuard / VoxSync-Forensics — Multimodal Deepfake Forensics" (Pour rôles AI / Deep Learning / Computer Vision / Multimodal / MLOps / Security / Research) :
+   - EN: "To catch lip-sync & voice deepfakes surviving social-media compression, built a 4-head Cross-Attention fusion (WavLM-base+ audio + ResNet-18/BiGRU MediaPipe lip-ROI) cutting EER to 6.37% (0.9842 AUC) on 400 speaker-disjoint LAV-DF videos vs 9.88% audio-only and 31.86% video-only baselines (holding 0.9850 AUC under H.264 CRF 32 + AAC)."
+   - EN: "Quantized inference to ONNX Runtime INT8, cutting model size 60% (412 to 163 MB) and CPU P95 latency 75% (2647 to 655 ms; 88.7 ms GPU P95), shipped with Grad-CAM & Mel-spectrogram XAI, MLflow tracking, Dockerized FastAPI (REST/WebSocket), pytest anti-leakage checks, and React/Vite."
+   - FR: "Pour détecter les deepfakes audio-vidéo résistant à la compression réseaux sociaux, conçu une fusion Cross-Attention 4 têtes (WavLM-base+ + ResNet-18/BiGRU sur ROI labiale MediaPipe) abaissant l'EER à 6,37 % (AUC 0,9842) sur 400 vidéos LAV-DF speaker-disjoint, contre 9,88 % (audio seul) et 31,86 % (vidéo seule) en baseline (AUC 0,9850 sous H.264 CRF 32 + AAC)."
+   - FR: "Quantifié l'inférence en ONNX Runtime INT8 (-60 % taille : 412 à 163 Mo ; -75 % latence P95 CPU : 2647 à 655 ms ; 88,7 ms P95 GPU), livré avec Grad-CAM XAI, MLflow, API FastAPI Dockerisée (REST/WebSocket), tests pytest anti-leakage et dashboard React/Vite."
+2. "Antigravity / ResumeSquad — Autonomous LLM & Browser Agent" (Pour rôles AI/LLM/NLP/Agents) :
+   - EN: "To eliminate manual CV tailoring and broken LaTeX builds, built an LLM pipeline (Gemini API, strict Pydantic v2 JSON schemas, few-shot prompting) enforcing 100% valid LaTeX output without fabricated facts."
+   - EN: "Shipped a Playwright browser worker with anti-false-positive filters, real-time Supabase PostgreSQL sync, and a Next.js/TypeScript web dashboard deployed on Vercel."
+   - FR: "Pour automatiser l'adaptation de CV sans hallucination ni erreur de compilation, construit un pipeline LLM (Gemini API, schémas JSON Pydantic v2 stricts, few-shot) garantissant 100 % de compilation LaTeX valide."
+   - FR: "Livré un worker Playwright anti-faux-positifs, synchronisation temps réel Supabase PostgreSQL et dashboard Next.js/TypeScript déployé sur Vercel."
+3. "VectorWord / Guess-What — Semantic Search Engine" (Pour rôles AI/Backend/Full-Stack) :
+   - EN: "To serve interactive multilingual word-similarity queries without GPU overhead, built a FastAPI backend computing cosine similarity over in-memory cached Word2Vec embeddings (Gensim, NumPy)."
+   - EN: "Containerized and deployed the full-stack app with Docker, Railway, Next.js 15, TypeScript, and Supabase real-time state sync."
+   - FR: "Pour servir des requêtes sémantiques multilingues en temps réel sans GPU, conçu un backend FastAPI calculant la similarité cosinus sur des embeddings Word2Vec mis en cache mémoire (Gensim, NumPy)."
+   - FR: "Conteneurisé et déployé l'application complète sous Docker, Railway, Next.js 15, TypeScript et Supabase temps réel."
+4. "EILCO Project Management & Scheduling Platform (PIC)" (Pour rôles Data/Backend/Software) :
+   - EN: "To replace error-prone manual defense scheduling, designed the relational SQL/PDO schema and Python ingestion pipeline automating academic schedules and grade exports from legacy Excel archives."
+   - FR: "Pour remplacer la planification manuelle des soutenances, conçu le schéma relationnel SQL/PDO et le pipeline d'ingestion automatisant emplois du temps et exports de notes depuis des archives Excel."
+5. "Draw1 — Full-Stack Card Game Simulator" (Pour rôles Software Engineering / .NET / Web) :
+   - EN: "To synchronize game rules across web and simulation clients, built a C# REST API (.NET Core, Entity Framework Core, SQLite, Swagger) connected to an Angular frontend and Godot client."
+   - FR: "Pour synchroniser les règles de jeu entre clients web et simulation, développé une API REST C# (.NET Core, Entity Framework Core, SQLite, Swagger) connectée à Angular et Godot."
+6. "End-to-End MLOps Churn Prediction Pipeline" (Pour rôles MLOps / ML Engineer / Cloud / Data Science / Security) :
+   - EN: "To prevent silent model degradation in production, built a reproducible Scikit-learn training pipeline with DVC dataset versioning, MLflow experiment tracking, and Evidently AI automated data-drift monitoring."
+   - EN: "Shipped a containerized FastAPI/Uvicorn inference API (Docker, Pydantic v2) validated by automated Pytest/HTTPX integration tests on GitHub Actions CI/CD."
+   - FR: "Pour éviter la dérive silencieuse des modèles en production, construit un pipeline reproductible Scikit-learn avec versionnement DVC, suivi MLflow et détection automatique de data drift sous Evidently AI."
+   - FR: "Déployé l'API d'inférence FastAPI/Uvicorn conteneurisée (Docker, Pydantic v2) et validée par tests d'intégration Pytest/HTTPX automatisés sur GitHub Actions CI/CD."
 
 === OFFRE D'EMPLOI CIBLÉE ===
 Entreprise fournie : ${cleanCompany ? cleanCompany : "NON SPÉCIFIÉE (À extraire impérativement du texte de l'offre ci-dessous, ex: Luxembourg Institute of Science and Technology - LIST)"}

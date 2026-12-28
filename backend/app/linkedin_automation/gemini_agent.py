@@ -667,10 +667,9 @@ Renvoie STRICTEMENT un JSON valide avec cette structure exacte :
                 t_title = "Élève-Ingénieur Intelligence Artificielle & Machine Learning — Stage PFE (6 mois)"
 
             t_summary = (
-                "Élève-ingénieur en dernière année à l'EILCO (spécialité IA & Data Science, issu de CPGE TSI), "
-                "certifié TOEIC 905/990 (Niveau C1). Expérience concrète en conception de pipelines RAG/LLM, "
-                "vision par ordinateur embarquée, APIs FastAPI et déploiement Docker. "
-                "Disponible dès mars 2027 pour un stage PFE de 6 mois."
+                "Élève-ingénieur en dernière année à l'EILCO (spécialité IA, CPGE TSI, TOEIC 905/990 C1). "
+                "Je conçois et déploie des systèmes ML/Deep Learning évalués sur données réelles (PyTorch, ONNX INT8, MLflow, FastAPI, Docker). "
+                "Citoyen UE disponible dès mars 2027 pour un stage PFE de 6 mois."
             )
             all_projects = [
                 {
@@ -678,37 +677,37 @@ Renvoie STRICTEMENT un JSON valide avec cette structure exacte :
                     "role": "AI & Deep Learning Engineer",
                     "period": "2026",
                     "bullets": [
-                        "Conception d'une fusion cross-modale (audio WavLM-base+ et visuel ResNet-18/BiGRU + MediaPipe ROI labiale) par Cross-Attention bidirectionnelle : EER 6,37 % / AUC 0,9842 sur LAV-DF speaker-disjoint (AUC 0,9850 sous compression H.264/AAC).",
-                        "Quantification ONNX Runtime INT8 (-60 % taille modèle à 163 Mo, -75 % latence P95 CPU ; 88,7 ms P95 GPU) avec Grad-CAM XAI, MLflow, API FastAPI Dockerisée (REST/WebSocket) et dashboard React/Vite.",
+                        "Pour détecter les deepfakes audio-vidéo résistant à la compression réseaux sociaux, conçu une fusion Cross-Attention 4 têtes (WavLM-base+ + ResNet-18/BiGRU MediaPipe) abaissant l'EER à 6,37 % (AUC 0,9842) sur 400 vidéos LAV-DF speaker-disjoint vs 9,88 % audio seul et 31,86 % vidéo seule (AUC 0,9850 sous H.264/AAC).",
+                        "Quantifié l'inférence en ONNX Runtime INT8 (-60 % taille : 412 à 163 Mo ; -75 % latence P95 CPU : 2647 à 655 ms ; 88,7 ms P95 GPU), livré avec Grad-CAM XAI, MLflow, FastAPI Dockerisée (REST/WebSocket), pytest anti-leakage et React/Vite.",
                     ],
                     "tech": "PyTorch, ONNX INT8, WavLM, ResNet-18, MediaPipe, Grad-CAM, MLflow, FastAPI, Docker, React",
                 },
                 {
-                    "name": "Antigravity — Pipeline Autonome LLM & RAG",
+                    "name": "Antigravity / ResumeSquad — Pipeline LLM & Agent Navigateur",
                     "role": "Lead AI Engineer",
                     "period": "2026",
                     "bullets": [
-                        "Conception d'un pipeline automatisé de matching d'offres et de génération de documents sous Google Gemini API, schémas JSON stricts Pydantic v2 et Few-Shot Prompting.",
-                        "Développement de couches d'extraction de contexte et de validation pour aligner précisément le profil technique sur les exigences ciblées sans hallucination.",
+                        "Pour automatiser l'adaptation de CV sans hallucination ni erreur LaTeX, conçu un pipeline LLM (Gemini API, schémas JSON Pydantic v2 stricts, few-shot) garantissant 100 % de compilation valide.",
+                        "Livré un worker Playwright anti-faux-positifs, synchronisation temps réel Supabase PostgreSQL et dashboard Next.js/TypeScript déployé sur Vercel.",
                     ],
-                    "tech": "Python, FastAPI, Google Gemini API, Pydantic v2, LaTeX, Docker",
+                    "tech": "Python, FastAPI, Gemini API, Pydantic v2, Playwright, Next.js, Supabase, Docker",
                 },
                 {
                     "name": "VectorWord / Guess-What — Moteur de Recherche Sémantique",
                     "role": "Full-Stack & ML Engineer",
                     "period": "2026",
                     "bullets": [
-                        "Architecture d'un backend d'inférence FastAPI calculant la similarité cosinus sur des espaces vectoriels Word2Vec multilingues avec mise en cache mémoire (< 40ms).",
-                        "Conteneurisation Docker et déploiement complet avec Next.js 15, TypeScript et Supabase pour la synchronisation d'état temps réel.",
+                        "Pour servir des requêtes sémantiques multilingues en temps réel sans GPU, conçu un backend FastAPI calculant la similarité cosinus sur des embeddings Word2Vec mis en cache mémoire (Gensim, NumPy).",
+                        "Conteneurisé et déployé l'application complète sous Docker, Railway, Next.js 15, TypeScript et Supabase temps réel.",
                     ],
-                    "tech": "Python, FastAPI, Gensim (Word2Vec), NumPy, Docker, Supabase, Next.js 15",
+                    "tech": "Python, FastAPI, Word2Vec/Gensim, Docker, Supabase, Next.js 15, TypeScript",
                 },
                 {
                     "name": "Plateforme de Planification & Gestion de Projets EILCO (PIC)",
                     "role": "Backend & Database Engineer",
                     "period": "2026",
                     "bullets": [
-                        "Modélisation du schéma relationnel SQL/PostgreSQL et du pipeline d'ingestion Python/Pandas automatisant la planification des soutenances et l'export des notes.",
+                        "Pour remplacer la planification manuelle des soutenances, conçu le schéma relationnel SQL/PDO et le pipeline d'ingestion automatisant emplois du temps et exports de notes depuis des archives Excel.",
                     ],
                     "tech": "SQL, PostgreSQL, Python, FastAPI, Pandas",
                 },
@@ -717,17 +716,17 @@ Renvoie STRICTEMENT un JSON valide avec cette structure exacte :
                     "role": "Software Engineer",
                     "period": "2025 - 2026",
                     "bullets": [
-                        "Développement d'une API RESTful en C# (.NET Core, Entity Framework Core, SQLite) avec documentation Swagger, interfacée avec un frontend Angular et un client Godot.",
+                        "Pour synchroniser les règles de jeu entre clients web et simulation, développé une API REST C# (.NET Core, Entity Framework Core, SQLite, Swagger) connectée à Angular et Godot.",
                     ],
-                    "tech": "C#, .NET Core, Entity Framework Core, SQLite, Angular, Godot",
+                    "tech": "C#, .NET Core, Entity Framework Core, SQLite, Angular",
                 },
                 {
                     "name": "Pipeline MLOps de Prédiction de Churn (End-to-End)",
                     "role": "MLOps & ML Engineer",
                     "period": "2026",
                     "bullets": [
-                        "Conception d'un pipeline ML reproductible (Scikit-learn RandomForest) avec versionnement des données sous DVC, suivi d'expériences MLflow et monitoring du data drift via Evidently AI.",
-                        "Conteneurisation Docker de l'API d'inférence FastAPI/Uvicorn avec validation Pydantic v2 et tests automatisés Pytest/HTTPX sous GitHub Actions CI/CD.",
+                        "Pour éviter la dérive silencieuse des modèles en production, construit un pipeline reproductible Scikit-learn avec versionnement DVC, suivi MLflow et détection automatique de data drift sous Evidently AI.",
+                        "Déployé l'API d'inférence FastAPI/Uvicorn conteneurisée (Docker, Pydantic v2) et validée par tests d'intégration Pytest/HTTPX automatisés sur GitHub Actions CI/CD.",
                     ],
                     "tech": "Python, Scikit-learn, MLflow, DVC, Evidently AI, FastAPI, Docker, Pytest, CI/CD",
                 },
@@ -745,10 +744,9 @@ Renvoie STRICTEMENT un JSON valide avec cette structure exacte :
                 t_title = "AI & Machine Learning Engineer Intern (6-Month MSc Internship)"
 
             t_summary = (
-                "Final-year MSc Engineering student at EILCO specializing in Artificial Intelligence and Data Science "
-                "(CPGE TSI Mathematics & Engineering foundation, TOEIC 905/990 CEFR C1). Experienced in building PyTorch ML/Vision models, "
-                "LLM/RAG pipelines, high-throughput FastAPI microservices, and Docker deployments. "
-                "EU Citizen available March 2027 for a 6-month end-of-studies internship."
+                "Final-year MSc Engineering student at EILCO specializing in AI (CPGE TSI background, TOEIC 905/990 C1). "
+                "I build and ship evaluated ML/Deep Learning systems end-to-end (PyTorch, ONNX INT8, MLflow, FastAPI, Docker). "
+                "EU citizen available March 2027 for a 6-month internship."
             )
             all_projects = [
                 {
@@ -756,37 +754,37 @@ Renvoie STRICTEMENT un JSON valide avec cette structure exacte :
                     "role": "AI & Deep Learning Engineer",
                     "period": "2026",
                     "bullets": [
-                        "Built a multimodal deepfake detection system fusing WavLM-base+ audio and ResNet-18/BiGRU MediaPipe lip-ROI encoders via 4-head Bidirectional Cross-Attention: 6.37% EER / 0.9842 AUC on speaker-disjoint LAV-DF (0.9850 AUC under H.264/AAC compression).",
-                        "Quantized inference to ONNX Runtime INT8 (-60% model size to 163 MB, -75% CPU P95 latency; 88.7 ms P95 GPU) with Grad-CAM & Mel-spectrogram XAI, MLflow tracking, Dockerized FastAPI (REST/WebSocket), and React/Vite dashboard.",
+                        "To catch lip-sync & voice deepfakes surviving social-media compression, built a 4-head Cross-Attention fusion (WavLM-base+ + ResNet-18/BiGRU MediaPipe lip-ROI) cutting EER to 6.37% (0.9842 AUC) on 400 speaker-disjoint LAV-DF videos vs 9.88% audio-only and 31.86% video-only baselines (holding 0.9850 AUC under H.264/AAC).",
+                        "Quantized inference to ONNX Runtime INT8, cutting model size 60% (412 to 163 MB) and CPU P95 latency 75% (2647 to 655 ms; 88.7 ms GPU P95), shipped with Grad-CAM XAI, MLflow, Dockerized FastAPI (REST/WebSocket), pytest anti-leakage checks, and React/Vite.",
                     ],
                     "tech": "PyTorch, ONNX INT8, WavLM, ResNet-18, MediaPipe, Grad-CAM, MLflow, FastAPI, Docker, React",
                 },
                 {
-                    "name": "Antigravity — Autonomous LLM & RAG Pipeline",
+                    "name": "Antigravity / ResumeSquad — Autonomous LLM & Browser Agent",
                     "role": "Lead AI Engineer",
                     "period": "2026",
                     "bullets": [
-                        "Engineered an automated job-matching and document-generation pipeline using Google Gemini API, strict Pydantic v2 JSON schemas, and few-shot prompting to enforce zero-hallucination output.",
-                        "Built automated validation and context-extraction layers to parse unstructured technical specifications and align candidate competencies against target requirements.",
+                        "To eliminate manual CV tailoring and broken LaTeX builds, built an LLM pipeline (Gemini API, strict Pydantic v2 JSON schemas, few-shot prompting) enforcing 100% valid LaTeX output without fabricated facts.",
+                        "Shipped a Playwright browser worker with anti-false-positive filters, real-time Supabase PostgreSQL sync, and a Next.js/TypeScript web dashboard deployed on Vercel.",
                     ],
-                    "tech": "Python, FastAPI, Google Gemini API, Pydantic v2, LaTeX, Docker",
+                    "tech": "Python, FastAPI, Gemini API, Pydantic v2, Playwright, Next.js, Supabase, Docker",
                 },
                 {
                     "name": "VectorWord / Guess-What — Semantic Search Engine",
                     "role": "Full-Stack & ML Engineer",
                     "period": "2026",
                     "bullets": [
-                        "Architected a FastAPI inference backend serving real-time cosine similarity queries across multilingual Word2Vec embeddings with in-memory model caching (< 40ms latency).",
-                        "Containerized and deployed the full-stack application using Docker, Railway, Next.js 15, TypeScript, and Supabase for real-time state synchronization.",
+                        "To serve interactive multilingual word-similarity queries without GPU overhead, built a FastAPI backend computing cosine similarity over in-memory cached Word2Vec embeddings (Gensim, NumPy).",
+                        "Containerized and deployed the full-stack app with Docker, Railway, Next.js 15, TypeScript, and Supabase real-time state sync.",
                     ],
-                    "tech": "Python, FastAPI, Gensim (Word2Vec), NumPy, Docker, Supabase, Next.js 15, TypeScript",
+                    "tech": "Python, FastAPI, Word2Vec/Gensim, Docker, Supabase, Next.js 15, TypeScript",
                 },
                 {
                     "name": "EILCO Project Management & Scheduling Platform (PIC)",
                     "role": "Backend & Database Engineer",
                     "period": "2026",
                     "bullets": [
-                        "Designed the relational SQL/PostgreSQL database schema and Python/Pandas ingestion pipeline to parse academic records and automate defense scheduling and grade exports.",
+                        "To replace error-prone manual defense scheduling, designed the relational SQL/PDO schema and Python ingestion pipeline automating academic schedules and grade exports from legacy Excel archives.",
                     ],
                     "tech": "SQL, PostgreSQL, Python, FastAPI, Pandas",
                 },
@@ -795,17 +793,17 @@ Renvoie STRICTEMENT un JSON valide avec cette structure exacte :
                     "role": "Software Engineer",
                     "period": "2025 - 2026",
                     "bullets": [
-                        "Built a RESTful API in C# (.NET Core, Entity Framework Core, SQLite) with OpenAPI/Swagger documentation, integrated with an Angular frontend and Godot simulation client.",
+                        "To synchronize game rules across web and simulation clients, built a C# REST API (.NET Core, Entity Framework Core, SQLite, Swagger) connected to an Angular frontend and Godot client.",
                     ],
-                    "tech": "C#, .NET Core, Entity Framework Core, SQLite, Angular, Godot",
+                    "tech": "C#, .NET Core, Entity Framework Core, SQLite, Angular",
                 },
                 {
                     "name": "End-to-End MLOps Churn Prediction Pipeline",
                     "role": "MLOps & ML Engineer",
                     "period": "2026",
                     "bullets": [
-                        "Built a reproducible Scikit-learn training pipeline with DVC dataset versioning, MLflow experiment tracking, and Evidently AI data-drift monitoring.",
-                        "Containerized a FastAPI/Uvicorn inference API in Docker with Pydantic v2 schema validation and automated Pytest/HTTPX CI tests via GitHub Actions.",
+                        "To prevent silent model degradation in production, built a reproducible Scikit-learn training pipeline with DVC dataset versioning, MLflow experiment tracking, and Evidently AI automated data-drift monitoring.",
+                        "Shipped a containerized FastAPI/Uvicorn inference API (Docker, Pydantic v2) validated by automated Pytest/HTTPX integration tests on GitHub Actions CI/CD.",
                     ],
                     "tech": "Python, Scikit-learn, MLflow, DVC, Evidently AI, FastAPI, Docker, Pytest, CI/CD",
                 },
@@ -912,25 +910,51 @@ Renvoie STRICTEMENT un JSON valide avec cette structure exacte :
         elements.append(Paragraph(contact_line, contact_st))
         elements.append(HRFlowable(width="100%", thickness=1.0, color=navy, spaceBefore=0, spaceAfter=5))
 
-        # --- RÉSUMÉ ---
+        # --- RÉSUMÉ (concis pour placer Expérience + PhaseGuard dans le premier tiers) ---
         elements.append(Paragraph(_markdown_to_reportlab(cv_data.get("tailoredSummary", "")), summary_st))
 
-        # --- COMPÉTENCES TECHNIQUES ---
+        # --- 1. EXPÉRIENCE PROFESSIONNELLE (Premier tiers) ---
+        elements.append(Paragraph("EXPÉRIENCE PROFESSIONNELLE" if is_fr else "PROFESSIONAL EXPERIENCE", sec_st))
+        elements.append(HRFlowable(width="100%", thickness=0.6, color=line_col, spaceBefore=0, spaceAfter=3))
+        if is_fr:
+            elements.append(Paragraph("<b>Fondateur &amp; Développeur Lead (Stage Entrepreneurial PÉPITE) — Étiquette Jaune</b> &nbsp;|&nbsp; Juin 2026 – Sept 2026", item_head_st))
+            elements.append(Paragraph("• Pour extraire prix et étiquettes sur mobile sans coût ni latence d'API cloud, conçu un pipeline OCR embarqué sous Google ML Kit Text Recognition.", bullet_st))
+            elements.append(Paragraph("• Livré le backend serverless TypeScript sur GCP (Cloud Functions, Firestore) avec authentification Firebase (JWT custom claims) et flux Stripe.", bullet_st))
+        else:
+            elements.append(Paragraph("<b>Founder &amp; Lead Software Developer (Entrepreneurial Internship PÉPITE) — Étiquette Jaune</b> &nbsp;|&nbsp; Jun 2026 – Sep 2026", item_head_st))
+            elements.append(Paragraph("• To extract product and price data on mobile without cloud vision API latency or cost, built an on-device OCR pipeline with Google ML Kit Text Recognition.", bullet_st))
+            elements.append(Paragraph("• Shipped the serverless TypeScript backend on GCP (Cloud Functions, Firestore) with Firebase Auth (JWT custom claims) and Stripe payment flows.", bullet_st))
+
+        # --- 2. PROJETS D'INGÉNIERIE SÉLECTIONNÉS (Top 3 — Premier tiers / milieu de page) ---
+        elements.append(Paragraph("PROJETS D'INGÉNIERIE SÉLECTIONNÉS" if is_fr else "SELECTED ENGINEERING PROJECTS", sec_st))
+        elements.append(HRFlowable(width="100%", thickness=0.6, color=line_col, spaceBefore=0, spaceAfter=3))
+
+        for proj in cv_data.get("projects", [])[:3]:
+            p_name = _markdown_to_reportlab(proj.get("name", ""))
+            p_role = _markdown_to_reportlab(proj.get("role", ""))
+            p_period = _markdown_to_reportlab(proj.get("period", "2026"))
+            elements.append(Paragraph(f"<b>{p_name}</b> — <i>{p_role}</i> ({p_period})", item_head_st))
+            for b in proj.get("bullets", []):
+                elements.append(Paragraph(f"• {_markdown_to_reportlab(b)}", bullet_st))
+            if proj.get("tech"):
+                tech_lbl = "Stack :" if is_fr else "Stack:"
+                elements.append(Paragraph(f"• <i>{tech_lbl}</i> {_markdown_to_reportlab(proj['tech'])}", bullet_st))
+
+        # --- 3. COMPÉTENCES TECHNIQUES DÉFENDABLES (resserrées selon le profil visé) ---
         elements.append(Paragraph("COMPÉTENCES TECHNIQUES" if is_fr else "TECHNICAL SKILLS", sec_st))
         elements.append(HRFlowable(width="100%", thickness=0.6, color=line_col, spaceBefore=0, spaceAfter=3))
 
-        ai_items = [
-            "PyTorch", "ONNX Runtime (INT8/FP32)", "TensorFlow Lite", "Hugging Face (WavLM)",
-            "Computer Vision (MediaPipe, Grad-CAM XAI, ML Kit OCR)", "Scikit-learn",
-            "RAG Pipelines", "LLM Orchestration", "Word2Vec / Gensim",
-        ]
-        lang_items = [
-            "Python", "C#", "TypeScript", "SQL (PostgreSQL, SQLite)", "PHP", "Dart", "Bash", "Pandas", "NumPy",
-        ]
-        backend_items = [
-            "FastAPI", ".NET Core", "Next.js 15 / React", "Docker", "MLflow", "DVC", "Evidently AI",
-            "GCP (Firestore, Cloud Functions)", "Supabase", "Pytest", "Git", "CI/CD", "Linux/WSL2",
-        ]
+        title_low = str(cv_data.get("tailoredTitle") or "").lower()
+        is_software_focus = any(k in title_low for k in ("software", "full stack", "full-stack", "fullstack", "backend", "frontend", ".net", "c#", "web", "appsec"))
+
+        if is_software_focus:
+            lang_items = ["Python", "TypeScript", "C#", "SQL (PostgreSQL, SQLite)"]
+            backend_items = ["FastAPI", ".NET Core", "Next.js / React", "Docker", "Supabase", "GCP (Firestore, Cloud Functions)", "Pytest", "GitHub Actions CI/CD", "Linux"]
+            ai_items = ["PyTorch", "ONNX Runtime", "LLM / RAG Pipelines", "MLflow", "Playwright"]
+        else:
+            lang_items = ["Python", "TypeScript", "SQL (PostgreSQL)", "Bash"]
+            ai_items = ["PyTorch", "ONNX Runtime (INT8/FP32)", "Hugging Face (WavLM)", "Scikit-learn", "Computer Vision (MediaPipe, Grad-CAM, ML Kit OCR)", "LLM / RAG Pipelines"]
+            backend_items = ["FastAPI", "Docker", "MLflow", "DVC", "Evidently AI", "Next.js / React", "Pytest", "GCP / Supabase", "GitHub Actions CI/CD", "Linux"]
 
         hl_skills = [str(s).lower().strip() for s in (cv_data.get("highlighted_skills_order") or []) if str(s).strip()]
 
@@ -960,25 +984,25 @@ Renvoie STRICTEMENT un JSON valide avec cette structure exacte :
 
         if is_fr:
             skill_map = {
-                "ai": f"<b>IA &amp; Machine Learning :</b> {', '.join(ai_ordered)}",
-                "languages": f"<b>Langages &amp; Data :</b> {', '.join(lang_ordered)}",
-                "backend": f"<b>Backend, Cloud &amp; DevOps :</b> {', '.join(backend_ordered)}",
+                "ai": f"<b>IA &amp; ML :</b> {', '.join(ai_ordered)}",
+                "languages": f"<b>Langages :</b> {', '.join(lang_ordered)}",
+                "backend": f"<b>Backend, MLOps &amp; Cloud :</b> {', '.join(backend_ordered)}",
             }
-            lang_line = "<b>Langues :</b> Français (Langue maternelle), Anglais (Courant C1 - TOEIC 905/990 certifié)"
+            lang_line = "<b>Langues :</b> Français (Natif), Anglais (C1 — TOEIC 905/990)"
         else:
             skill_map = {
-                "ai": f"<b>AI &amp; Machine Learning:</b> {', '.join(ai_ordered)}",
-                "languages": f"<b>Languages &amp; Data:</b> {', '.join(lang_ordered)}",
-                "backend": f"<b>Backend, Cloud &amp; DevOps:</b> {', '.join(backend_ordered)}",
+                "ai": f"<b>AI &amp; ML:</b> {', '.join(ai_ordered)}",
+                "languages": f"<b>Languages:</b> {', '.join(lang_ordered)}",
+                "backend": f"<b>Backend, MLOps &amp; Cloud:</b> {', '.join(backend_ordered)}",
             }
-            lang_line = "<b>Languages:</b> English (Fluent C1 - Certified TOEIC 905/990), French (Native)"
+            lang_line = "<b>Languages:</b> English (C1 — TOEIC 905/990), French (Native)"
 
         if hl_skills:
             bucket_scores = [("ai", ai_score), ("languages", lang_score), ("backend", backend_score)]
             bucket_scores.sort(key=lambda x: x[1], reverse=True)
             prio = [b[0] for b in bucket_scores]
         else:
-            prio = cv_data.get("skillsPriority") or ["ai", "languages", "backend"]
+            prio = cv_data.get("skillsPriority") or (["backend", "languages", "ai"] if is_software_focus else ["ai", "backend", "languages"])
 
         for bucket in prio:
             if bucket in skill_map:
@@ -988,62 +1012,25 @@ Renvoie STRICTEMENT un JSON valide avec cette structure exacte :
                 elements.append(Paragraph(skill_map[bucket], skill_st))
         elements.append(Paragraph(lang_line, skill_st))
 
-        # --- EXPÉRIENCE PROFESSIONNELLE ---
-        elements.append(Paragraph("EXPÉRIENCE PROFESSIONNELLE" if is_fr else "PROFESSIONAL EXPERIENCE", sec_st))
-        elements.append(HRFlowable(width="100%", thickness=0.6, color=line_col, spaceBefore=0, spaceAfter=3))
-        if is_fr:
-            elements.append(Paragraph("<b>Founder &amp; Lead Software Developer (Stage Entrepreneurial PÉPITE) — Étiquette Jaune</b> &nbsp;|&nbsp; Juin 2026 – Sept 2026", item_head_st))
-            elements.append(Paragraph("Calais, France — Application mobile de vision par ordinateur et détection temps réel", item_sub_st))
-            elements.append(Paragraph("• Conception de pipelines de Vision par Ordinateur embarqués (Google ML Kit OCR) pour l'extraction temps réel de prix et d'étiquettes sur mobile.", bullet_st))
-            elements.append(Paragraph("• Architecture d'un backend serverless sur Google Cloud Firestore et Cloud Functions (TypeScript) avec intégration Stripe API et synchronisation temps réel.", bullet_st))
-            elements.append(Paragraph("• <i>Technologies :</i> Flutter, Dart, Google ML Kit (OCR), Firebase, Cloud Functions (TypeScript), Stripe API, Git", bullet_st))
-        else:
-            elements.append(Paragraph("<b>Founder &amp; Lead Software Developer (Entrepreneurial Internship PÉPITE) — Étiquette Jaune</b> &nbsp;|&nbsp; Jun 2026 – Sep 2026", item_head_st))
-            elements.append(Paragraph("Calais, France — On-Device Computer Vision &amp; Cloud Mobile Application", item_sub_st))
-            elements.append(Paragraph("• Engineered on-device Computer Vision pipelines using Google ML Kit Text Recognition (OCR) for real-time product label and receipt extraction.", bullet_st))
-            elements.append(Paragraph("• Architected a serverless backend on Google Cloud Firestore and Cloud Functions (TypeScript) with Stripe API integration and low-latency data synchronization.", bullet_st))
-            elements.append(Paragraph("• <i>Technologies:</i> Flutter, Dart, Google ML Kit (OCR), Firebase, Cloud Functions (TypeScript), Stripe API, Git", bullet_st))
-
-        # --- PROJETS TECHNIQUES SÉLECTIONNÉS ---
-        elements.append(Paragraph("PROJETS D'INGÉNIERIE SÉLECTIONNÉS" if is_fr else "SELECTED TECHNICAL PROJECTS", sec_st))
-        elements.append(HRFlowable(width="100%", thickness=0.6, color=line_col, spaceBefore=0, spaceAfter=3))
-
-        for proj in cv_data.get("projects", [])[:3]:
-            p_name = _markdown_to_reportlab(proj.get("name", ""))
-            p_role = _markdown_to_reportlab(proj.get("role", ""))
-            p_period = _markdown_to_reportlab(proj.get("period", "2026"))
-            elements.append(Paragraph(f"<b>{p_name}</b> — <i>{p_role}</i> ({p_period})", item_head_st))
-            for b in proj.get("bullets", []):
-                elements.append(Paragraph(f"• {_markdown_to_reportlab(b)}", bullet_st))
-            if proj.get("tech"):
-                tech_lbl = "Technologies :" if is_fr else "Technologies:"
-                elements.append(Paragraph(f"• <i>{tech_lbl}</i> {_markdown_to_reportlab(proj['tech'])}", bullet_st))
-
-        # --- FORMATION & CERTIFICATIONS ---
+        # --- 4. FORMATION & CERTIFICATIONS ---
         elements.append(Paragraph("FORMATION &amp; CERTIFICATIONS" if is_fr else "EDUCATION &amp; CERTIFICATIONS", sec_st))
         elements.append(HRFlowable(width="100%", thickness=0.6, color=line_col, spaceBefore=0, spaceAfter=3))
         if is_fr:
-            elements.append(Paragraph("<b>Diplôme d'Ingénieur Informatique — Parcours Intelligence Artificielle (Bac+5 / MSc)</b> &nbsp;|&nbsp; 2024 – 2027", item_head_st))
-            elements.append(Paragraph("EILCO (École d'Ingénieurs du Littoral Côte d'Opale), Calais — Modules : Deep Learning, Vision par Ordinateur, Machine Learning, MLOps, CI/CD.", skill_st))
-            elements.append(Paragraph("<b>Classes Préparatoires aux Grandes Écoles (CPGE TSI)</b> &nbsp;|&nbsp; Lycée Antonin Artaud, Marseille &nbsp;|&nbsp; 2022 – 2024", item_head_st))
-            elements.append(Paragraph("Formation intensive en Mathématiques approfondies, Physique appliquée, Sciences de l'Ingénieur et Algorithmique.", skill_st))
-            elements.append(Paragraph("<b>Certification Anglais :</b> TOEIC Listening &amp; Reading — <b>905/990</b> (Niveau CECR C1 Courant)", skill_st))
+            elements.append(Paragraph("<b>Diplôme d'Ingénieur Informatique — Parcours IA (Bac+5 / MSc)</b> — EILCO, Calais &nbsp;|&nbsp; 2024 – 2027", item_head_st))
+            elements.append(Paragraph("<b>Classes Préparatoires aux Grandes Écoles (CPGE TSI)</b> — Lycée Antonin Artaud, Marseille &nbsp;|&nbsp; 2022 – 2024", skill_st))
+            elements.append(Paragraph("<b>Certification Anglais :</b> TOEIC Listening &amp; Reading — <b>905/990</b> (CECR C1)", skill_st))
         else:
-            elements.append(Paragraph("<b>MSc / Engineering Degree in Computer Science — Artificial Intelligence Track</b> &nbsp;|&nbsp; 2024 – 2027", item_head_st))
-            elements.append(Paragraph("EILCO (Graduate School of Engineering), France — Core coursework: Deep Learning, Computer Vision, Machine Learning, Software Architecture, MLOps, CI/CD.", skill_st))
-            elements.append(Paragraph("<b>Intensive Engineering Preparatory Classes (CPGE TSI)</b> &nbsp;|&nbsp; Lycée Antonin Artaud, Marseille &nbsp;|&nbsp; 2022 – 2024", item_head_st))
-            elements.append(Paragraph("Two-year intensive curriculum in Applied Mathematics, Physics, Control Engineering, and Algorithms.", skill_st))
-            elements.append(Paragraph("<b>English Certification:</b> TOEIC Listening &amp; Reading — <b>905/990</b> (CEFR C1 Fluent)", skill_st))
+            elements.append(Paragraph("<b>MSc / Engineering Degree in Computer Science — AI Track</b> — EILCO, Calais, France &nbsp;|&nbsp; 2024 – 2027", item_head_st))
+            elements.append(Paragraph("<b>Engineering Preparatory Classes (CPGE TSI)</b> — Lycée Antonin Artaud, Marseille &nbsp;|&nbsp; 2022 – 2024", skill_st))
+            elements.append(Paragraph("<b>English Certification:</b> TOEIC Listening &amp; Reading — <b>905/990</b> (CEFR C1)", skill_st))
 
-        # --- CENTRES D'INTÉRÊT ---
-        elements.append(Paragraph("ENGAGEMENT &amp; CENTRES D'INTÉRÊT" if is_fr else "INTERESTS &amp; COMMUNITY", sec_st))
-        elements.append(HRFlowable(width="100%", thickness=0.6, color=line_col, spaceBefore=0, spaceAfter=3))
+        # --- 5. CENTRES D'INTÉRÊT (compact 1 ligne pour garantir strictement 1 page A4) ---
+        elements.append(Paragraph("CENTRES D'INTÉRÊT" if is_fr else "INTERESTS", sec_st))
+        elements.append(HRFlowable(width="100%", thickness=0.6, color=line_col, spaceBefore=0, spaceAfter=2))
         if is_fr:
-            elements.append(Paragraph("• <b>Modding &amp; Théorie des Jeux :</b> Modding de jeux vidéo (scripting, structures de données) et tournois compétitifs de jeux de cartes stratégiques.", bullet_st))
-            elements.append(Paragraph("• <b>Engagement Associatif &amp; Secourisme :</b> Bénévole associatif et titulaire du certificat de secourisme PSC1.", bullet_st))
+            elements.append(Paragraph("Modding jeux vidéo (rétro-ingénierie &amp; scripting) • Tournois One Piece TCG (probabilités) • Secourisme PSC1 &amp; bénévolat associatif.", skill_st))
         else:
-            elements.append(Paragraph("• <b>Game Modding &amp; Decision Theory:</b> Video game modding (gameplay scripting, data structures) and competitive strategy card games.", bullet_st))
-            elements.append(Paragraph("• <b>Community Volunteering &amp; First Aid:</b> Active non-profit volunteer and certified in First Aid (PSC1 / Emergency Response).", bullet_st))
+            elements.append(Paragraph("Game Modding (reverse-engineering &amp; scripting) • Competitive One Piece TCG (probabilistic decision-making) • Certified First Aid (PSC1) &amp; volunteering.", skill_st))
 
         doc.build(elements)
         return output_path
