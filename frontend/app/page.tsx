@@ -52,7 +52,7 @@ Je suis disponible pour un stage de 6 mois à partir de mars 2027 et pleinement 
 
 Cordialement,
 Badroudine Bacar
-badroudinebacar@gmail.com | +33 7 67 56 07 86 | linkedin.com/in/badroudine-bacar | github.com/Badrouuu`;
+badroudinebacar@gmail.com | +33 7 67 56 07 86 | linkedin.com/in/badroudine-bacar | github.com/badroudine-bacar | portfolio-mauve-mu-9tkdwyzqpa.vercel.app`;
 
 const DEFAULT_COVER_LETTER_EN = `Dear Hiring Team,
 
@@ -66,7 +66,7 @@ I am available for a 6-month internship starting in March 2027 and ready to relo
 
 Best regards,
 Badroudine Bacar
-badroudinebacar@gmail.com | +33 7 67 56 07 86 | linkedin.com/in/badroudine-bacar | github.com/Badrouuu`;
+badroudinebacar@gmail.com | +33 7 67 56 07 86 | linkedin.com/in/badroudine-bacar | github.com/badroudine-bacar | portfolio-mauve-mu-9tkdwyzqpa.vercel.app`;
 
 const DEFAULT_COVER_LETTER = DEFAULT_COVER_LETTER_FR;
 
@@ -1231,7 +1231,8 @@ Profil requis :
     \\href{tel:+33767560786}{07 67 56 07 86} \\ $|$ \\ 
     \\href{mailto:badroudinebacar@gmail.com}{badroudinebacar@gmail.com} \\ $|$ \\ 
     \\href{https://www.linkedin.com/in/badroudine-bacar/}{LinkedIn} \\ $|$ \\ 
-    \\href{https://github.com/Badrouuu}{GitHub}
+    \\href{https://github.com/badroudine-bacar}{GitHub} \\ $|$ \\ 
+    \\href{https://portfolio-mauve-mu-9tkdwyzqpa.vercel.app}{Portfolio}
 \\end{center}
 
 \\vspace{-0.5em}
@@ -1438,7 +1439,9 @@ ${interestsSection}
                 <span>•</span>
                 <span>linkedin.com/in/badroudine-bacar</span>
                 <span>•</span>
-                <span>github.com/Badrouuu</span>
+                <span>github.com/badroudine-bacar</span>
+                <span>•</span>
+                <span>portfolio-mauve-mu-9tkdwyzqpa.vercel.app</span>
               </div>
             </div>
 
@@ -1612,7 +1615,8 @@ ${isEn ? "EILCO Graduate School of Engineering, Calais, France" : "EILCO (École
 \\href{mailto:badroudinebacar@gmail.com}{badroudinebacar@gmail.com} \\ $|$ \\ 
 \\href{tel:+33767560786}{+33 7 67 56 07 86} \\ $|$ \\ 
 \\href{https://www.linkedin.com/in/badroudine-bacar/}{LinkedIn} \\ $|$ \\ 
-\\href{https://github.com/Badrouuu}{GitHub}
+\\href{https://github.com/badroudine-bacar}{GitHub} \\ $|$ \\ 
+\\href{https://portfolio-mauve-mu-9tkdwyzqpa.vercel.app}{Portfolio}
 
 \\vspace{0.8em}
 \\hrule height 0.6pt
@@ -4669,7 +4673,9 @@ ${formattedParagraphs}
             <span>•</span>
             <span>linkedin.com/in/badroudine-bacar</span>
             <span>•</span>
-            <span>github.com/Badrouuu</span>
+            <span>github.com/badroudine-bacar</span>
+            <span>•</span>
+            <a href="https://portfolio-mauve-mu-9tkdwyzqpa.vercel.app" className="text-blue-900 underline">Portfolio</a>
           </div>
         </div>
 

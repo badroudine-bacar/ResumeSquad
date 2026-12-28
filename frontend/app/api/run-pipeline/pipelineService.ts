@@ -192,11 +192,11 @@ Adopte STRICTEMENT cette structure humaine, directe et sans jargon IA (calquée 
 - Signature propre exactement sur 3 lignes :
   Best regards, (ou Cordialement,)
   Badroudine Bacar
-  badroudinebacar@gmail.com | +33 7 67 56 07 86 | linkedin.com/in/badroudine-bacar | github.com/Badrouuu
+  badroudinebacar@gmail.com | +33 7 67 56 07 86 | linkedin.com/in/badroudine-bacar | github.com/badroudine-bacar | https://portfolio-mauve-mu-9tkdwyzqpa.vercel.app
 
 === MAIL DIRECT RECRUTEUR / FONDATEUR ("directEmail") ===
 En plus de la lettre formelle, génère un objet "directEmail" prêt à être envoyé par email :
-- Si l'offre vient d'une startup ou demande "no formal cover letter" / "apply directly by email", adopte le ton "startup_builder" : mail court (80-120 mots), direct, humain, de builder à builder, avec liens GitHub concrets (https://github.com/Badrouuu/PhaseGuard, https://github.com/Badrouuu/ResumeSquad, https://github.com/Badrouuu/mlops-churn-project, https://github.com/Badrouuu/Guess-What, https://github.com/Badrouuu/etiquette_jaune). Sinon adopte le ton "corporate" concis (80-110 mots).
+- Si l'offre vient d'une startup ou demande "no formal cover letter" / "apply directly by email", adopte le ton "startup_builder" : mail court (80-120 mots), direct, humain, de builder à builder, avec liens concrets (Portfolio: https://portfolio-mauve-mu-9tkdwyzqpa.vercel.app, GitHub: https://github.com/badroudine-bacar/PhaseGuard, https://github.com/badroudine-bacar/ResumeSquad, https://github.com/badroudine-bacar/mlops-churn-project, https://github.com/badroudine-bacar/Guess-What, https://github.com/badroudine-bacar/etiquette_jaune). Sinon adopte le ton "corporate" concis (80-110 mots).
 - INTERDICTION STRICTE de puces ("•", "- "), gras ("**"), tirets cadratins ("—") et phrases robotiques.
 - Dans la 1ère phrase, cite explicitement le poste et l'entreprise.
 - Extrais "recipientEmail" (si un email figure dans l'annonce), "recipientName" (prénom/nom du fondateur ou recruteur si mentionné), "noFormalCoverLetter" (true si l'offre déconseille une lettre formelle), et "requiredAttachments" (ex: ["CV PDF", "Relevé de notes (Transcript of records)"]).

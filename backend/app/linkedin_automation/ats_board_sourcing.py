@@ -26,6 +26,7 @@ from .browser_agent import (
     is_unpaid_offer,
     is_paid_placement_agency,
     is_france_location,
+    is_full_remote_offer,
 )
 from .gemini_agent import GeminiCoverLetterGenerator
 from .discord_notifier import DiscordNotifier
@@ -313,6 +314,11 @@ def run_ats_boards_cycle(
         if not ok_tech:
             continue
         if is_unpaid_offer(desc)[0] or is_paid_placement_agency(title, desc)[0]:
+            continue
+        is_remote_only, remote_reason = is_full_remote_offer(location, title, desc)
+        if is_remote_only:
+            print(f"   🚫 [Filtre EILCO Full Remote] {company} — {title} : {remote_reason}")
+            applied_ids.add(jid)
             continue
 
         print(f"\n🏢 [ATS {job['ats_provider'].upper()}] {company} — {title} ({location})")

@@ -11,7 +11,8 @@
     "email": "badroudinebacar@gmail.com",
     "phone": "07 67 56 07 86",
     "location": "France (Mobilité : Suisse, Luxembourg, Belgique, Télétravail)",
-    "github": "https://github.com/Badrouuu",
+    "github": "https://github.com/badroudine-bacar",
+    "portfolio": "https://portfolio-mauve-mu-9tkdwyzqpa.vercel.app",
     "linkedin": "https://www.linkedin.com/in/badroudine-bacar/",
     "summary": "Élève-ingénieur en dernière année à l'EILCO (spécialité IA), doté d'une certification TOEIC 905/990 (Niveau C1). Spécialisé en Deep Learning, NLP et vision par ordinateur, avec une expertise en conception de pipelines RAG, agents LLM et espaces vectoriels sémantiques. Développeur d'APIs haute performance sous FastAPI et conteneurisation Docker. Disponible en mars 2027 pour un stage de fin d'études de 6 mois."
   },
@@ -50,7 +51,7 @@
       "name": "PhaseGuard / VoxSync-Forensics — Multimodal Audio-Video Deepfake Forensics",
       "role": "AI & Deep Learning Engineer",
       "period": "2026",
-      "link": "https://github.com/Badrouuu/PhaseGuard",
+      "link": "https://github.com/badroudine-bacar/PhaseGuard",
       "description": "Multimodal audio-video deepfake forensics system with cross-attention fusion, ONNX INT8 quantization, Grad-CAM XAI, MLflow, Dockerized FastAPI, and React/Vite dashboard.",
       "highlights": [
         "Built a multimodal deepfake detection system fusing WavLM-base+ audio and ResNet-18/BiGRU MediaPipe lip-ROI encoders via 4-head Bidirectional Cross-Attention, achieving 6.37% EER / 0.9842 AUC on speaker-disjoint LAV-DF (and 0.9850 AUC under H.264 CRF 32 + AAC compression).",
@@ -62,7 +63,7 @@
       "name": "End-to-End MLOps Churn Prediction Pipeline",
       "role": "MLOps & ML Engineer",
       "period": "2026",
-      "link": "https://github.com/Badrouuu/mlops-churn-project",
+      "link": "https://github.com/badroudine-bacar/mlops-churn-project",
       "description": "Reproducible MLOps training, drift monitoring, and containerized serving pipeline.",
       "highlights": [
         "Built a reproducible Scikit-learn training pipeline with DVC dataset versioning, MLflow experiment tracking, and Evidently AI data-drift monitoring.",
@@ -74,7 +75,7 @@
       "name": "Antigravity — Autonomous LLM & RAG Pipeline",
       "role": "Lead AI Engineer",
       "period": "2026",
-      "link": "https://github.com/Badrouuu/ResumeSquad",
+      "link": "https://github.com/badroudine-bacar/ResumeSquad",
       "description": "Automated job-matching and document-generation pipeline powered by Gemini API and structured schemas.",
       "highlights": [
         "Engineered an automated job-matching and document-generation pipeline using Google Gemini API, structured JSON schemas, and few-shot prompting to enforce 100% LaTeX compilation compliance without hallucinations.",
@@ -86,7 +87,7 @@
       "name": "VectorWord / Guess-What — Semantic Search Engine",
       "role": "Full-Stack & ML Engineer",
       "period": "2026",
-      "link": "https://github.com/Badrouuu/Guess-What",
+      "link": "https://github.com/badroudine-bacar/Guess-What",
       "description": "Interactive semantic search application leveraging word vector spaces.",
       "highlights": [
         "Architected a FastAPI inference backend computing cosine similarity across multilingual Word2Vec vector spaces with in-memory model caching.",
@@ -98,7 +99,7 @@
       "name": "EILCO Project Management & Scheduling Platform (PIC)",
       "role": "Backend & Database Engineer",
       "period": "2026",
-      "link": "https://github.com/Badrouuu",
+      "link": "https://github.com/badroudine-bacar",
       "description": "Academic scheduling and grade processing backend.",
       "highlights": [
         "Designed the relational SQL database schema and backend ingestion pipeline to parse legacy Excel academic records and automate defense scheduling and grade exports."
@@ -109,7 +110,7 @@
       "name": "Draw1 — Full-Stack Card Game Simulator",
       "role": "Software Engineer",
       "period": "2025 - 2026",
-      "link": "https://github.com/Badrouuu",
+      "link": "https://github.com/badroudine-bacar",
       "description": "Card game rules and simulation backend.",
       "highlights": [
         "Built a RESTful API in C# (.NET Core, Entity Framework Core, SQLite) with Swagger documentation, integrated with an Angular frontend and Godot simulation client."

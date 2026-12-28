@@ -25,6 +25,7 @@ from .browser_agent import (
     is_paid_placement_agency,
     is_france_location,
     is_allowed_francophone_abroad,
+    is_full_remote_offer,
     is_relevant_tech_role,
     is_internship_or_thesis,
     should_reject_saturated_offer,
@@ -836,6 +837,15 @@ class LinkedInEasyApplyOrchestrator:
                     or (offer_lang == "fr" and not is_allowed_francophone_abroad(f"{location} {title} {desc[:400]}"))
                 ):
                     print(f"   🚫 [Filtre EILCO Post-Enrichissement] Offre France/Hors-UE écartée : {title} — {company} ({location}).")
+                    applied_identifiers.add(job_id)
+                    if job_url:
+                        applied_identifiers.add(job_url.strip().rstrip("/"))
+                    continue
+
+                # Vérification EILCO : interdiction stricte du 100 % Full Remote (hybride et présentiel autorisés)
+                is_fr_remote, remote_rej_reason = is_full_remote_offer(location, title, desc)
+                if is_fr_remote:
+                    print(f"   🚫 [Filtre EILCO Full Remote] Offre 100% à distance écartée ({remote_rej_reason}) : {title} — {company}.")
                     applied_identifiers.add(job_id)
                     if job_url:
                         applied_identifiers.add(job_url.strip().rstrip("/"))

@@ -163,10 +163,10 @@ def detect_offer_language(title: str = "", desc: str = "") -> str:
 
     # Signaux de titre 100 % non-EN/non-FR (même si la page LinkedIn contient "About the job")
     strict_nl_title = bool(re.search(r"\b(?:meeloopstage|afstudeerstage|afstudeeropdracht|stagiair|hbo\s+stage|stageplaats|toepassing|praktische|modelleren|onderzoek|ontwikkeling|opdracht)\b", title_l))
-    strict_de_title = bool(re.search(r"\b(?:im\s+bereich|am\s+standort|innerhalb|für\s+den|abschlussarbeit|duales|ausbildung|fachinformatiker|entwickler)\b", title_l))
+    strict_de_title = bool(re.search(r"\b(?:im\s+bereich|am\s+standort|innerhalb|für\s+den|abschlussarbeit|masterarbeit|bachelorarbeit|diplomarbeit|studienarbeit|duales|ausbildung|fachinformatiker|entwickler)\b", title_l))
     if strict_nl_title and scores["nl"] >= 2:
         return "nl"
-    if strict_de_title and scores["de"] >= 2:
+    if strict_de_title and (scores["de"] >= 2 or re.search(r"\b(?:masterarbeit|bachelorarbeit|diplomarbeit|studienarbeit)\b", title_l)):
         return "de"
 
     # Si la description existe et est clairement rédigée en anglais (ou français), ne pas rejeter à cause d'un mot-clé bilingue dans le titre
@@ -181,7 +181,7 @@ def detect_offer_language(title: str = "", desc: str = "") -> str:
         return "it"
     if re.search(r"\b(prácticas|practicas|beca|becario)\b", title_l):
         return "es"
-    if re.search(r"\b(praktikum|praktikant|werkstudent|abschlussarbeit|duales|ausbildung|fachinformatiker|im\s+bereich|am\s+standort)\b", title_l):
+    if re.search(r"\b(praktikum|praktikant|werkstudent|abschlussarbeit|masterarbeit|bachelorarbeit|diplomarbeit|studienarbeit|duales|ausbildung|fachinformatiker|im\s+bereich|am\s+standort)\b", title_l):
         return "de"
     if re.search(r"\b(meeloopstage|afstudeerstage|afstudeeropdracht|stagiair|hbo stage|stageplaats|toepassing|praktische|modelleren)\b", title_l):
         return "nl"
@@ -262,6 +262,46 @@ def requires_non_en_fr(text: str = "") -> bool:
                 continue
             return True
     return False
+
+
+def is_full_remote_offer(location: str = "", title: str = "", desc: str = "") -> Tuple[bool, str]:
+    """
+    Règle Convention EILCO : détecte uniquement les offres STRICTEMENT 100 % Full Remote
+    (aucune présence physique / aucun bureau / pas d'hybride).
+    Ne rejette JAMAIS les offres hybrides, sur site, 'onsite or remote', ou non précisées.
+    """
+    loc_l = (location or "").lower().strip()
+    title_l = (title or "").lower().strip()
+    desc_l = (desc or "")[:3000].lower()
+
+    hybrid_or_onsite_re = re.compile(
+        r"\b(?:hybrid|hybride|on[\s-]?site|sur\s+site|in[\s-]?office|pr[ée]sentiel|co[\s-]?working|onsite\s+or\s+remote|hybrid\s+or\s+remote|remote\s+or\s+on[\s-]?site|remote\s+or\s+hybrid|optional\s+remote)\b",
+        re.IGNORECASE,
+    )
+
+    # 1. Badge LinkedIn explicite "(À distance)" / "(Remote)" dans la localisation, sans option hybride/sur site
+    if re.search(r"\((?:[àa]\s+distance|remote|full[\s-]?remote)\)", loc_l) or loc_l in ("remote", "à distance", "a distance", "europe (remote)", "remote (europe)", "eu remote"):
+        if not hybrid_or_onsite_re.search(f"{loc_l} {title_l} {desc_l}"):
+            return True, f"Badge LinkedIn 100% à distance sans option hybride/présentiel ({location})"
+
+    # 2. Mention explicite 100 % Full Remote dans la description (phrase par phrase, sans négation ni hybride)
+    full_remote_re = re.compile(
+        r"\b(?:100%\s*(?:remote|t[ée]l[ée]travail|[àa]\s+distance)|fully[\s-]?remote|full[\s-]?remote|remote[\s-]?only|work\s+from\s+anywhere|strictly\s+remote|exclusively\s+remote)\b",
+        re.IGNORECASE,
+    )
+    negation_re = re.compile(r"\b(?:no|not|non|pas\s+de|never|isn't|is\s+not|without)\b", re.IGNORECASE)
+
+    if desc_l and not hybrid_or_onsite_re.search(f"{loc_l} {title_l}"):
+        for sent in re.split(r"[\n\r.;!?•]+", desc_l):
+            s = sent.strip()
+            if not s:
+                continue
+            if full_remote_re.search(s):
+                if negation_re.search(s) or hybrid_or_onsite_re.search(s):
+                    continue
+                return True, f"100% Full Remote détecté dans l'offre : '{s[:90]}'"
+
+    return False, ""
 
 
 def is_paid_placement_agency(title: str = "", desc: str = "") -> Tuple[bool, str]:
@@ -1172,7 +1212,7 @@ class LinkedInBrowserAgent:
                 # 3b. Pré-filtre langue évidente dès la carte (évite d'ouvrir des offres 100% NL/DE/ES/IT/PL/CS)
                 # Note : laisse passer "AI Intern / Praktikum (m/w/d)" tant qu'il n'y a pas de mots allemands de phrase.
                 if re.search(
-                    r"\b(?:toepassing|praktische|modelleren|afstudeer\w*|meeloopstage|stageplaats|stagiair|im\s+bereich|am\s+standort|innerhalb|entwickler|pr[áa]cticas|becario|tirocinio|sviluppatore|diplomov[ée]|bakal[áa][řr]sk[ée]|praktyki|sta[żz])\b",
+                    r"\b(?:toepassing|praktische|modelleren|afstudeer\w*|meeloopstage|stageplaats|stagiair|masterarbeit|bachelorarbeit|diplomarbeit|studienarbeit|im\s+bereich|am\s+standort|innerhalb|entwickler|pr[áa]cticas|becario|tirocinio|sviluppatore|diplomov[ée]|bakal[áa][řr]sk[ée]|praktyki|sta[żz])\b",
                     clean_title.lower(),
                 ):
                     print(f"   🚫 [Filtre Langue Carte] Offre non EN/FR écartée dès la liste : {clean_title}")
@@ -1511,7 +1551,20 @@ class LinkedInBrowserAgent:
                     try:
                         if elem.is_visible():
                             c = elem.inner_text().strip()
-                            if c and 1 < len(c) < 80 and c.lower() != (job.get("title") or "").lower() and not any(w in c.lower() for w in ("intern", "stage", "engineer", "poste", "thesis", "developer")):
+                            c_low = c.lower()
+                            ui_noise_labels = (
+                                "voir plus", "show more", "see more", "afficher plus", "en savoir plus",
+                                "postuler", "apply", "enregistrer", "save", "partager", "share",
+                                "suivre", "follow", "signaler", "report", "candidature simplifiée", "easy apply",
+                            )
+                            if (
+                                c
+                                and 1 < len(c) < 80
+                                and c_low not in ui_noise_labels
+                                and not any(c_low.startswith(u) for u in ui_noise_labels)
+                                and c_low != (job.get("title") or "").lower()
+                                and not any(w in c_low for w in ("intern", "stage", "engineer", "poste", "thesis", "developer"))
+                            ):
                                 job["company"] = c
                                 matched_comp = True
                                 break
@@ -2063,8 +2116,10 @@ class LinkedInBrowserAgent:
                         n_in.fill("4.0")
                     elif "linkedin" in combined_label:
                         n_in.fill("https://www.linkedin.com/in/badroudine-bacar/")
-                    elif any(w in combined_label for w in ("github", "portfolio", "website", "site web")):
-                        n_in.fill("https://github.com/Badrouuu")
+                    elif "github" in combined_label:
+                        n_in.fill("https://github.com/badroudine-bacar")
+                    elif any(w in combined_label for w in ("portfolio", "website", "site web")):
+                        n_in.fill("https://portfolio-mauve-mu-9tkdwyzqpa.vercel.app")
                     elif any(w in combined_label for w in ("start date", "availability", "disponib", "when can you start", "date de début")):
                         if in_type == "date":
                             n_in.fill("2027-03-01")

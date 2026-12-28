@@ -366,7 +366,10 @@ class GeminiCoverLetterGenerator:
             "(ANY French city, suburb, or town — e.g., Paris, Châtillon, Le Plessis-Robinson, Bourges, Olivet, Nancy, "
             "Aix-en-Provence, Vélizy, Saclay, Lyon, Toulouse, Lille, Nantes, Grenoble, etc., EVEN IF the word 'France' is "
             "omitted from job_location). Only roles located OUTSIDE France (Switzerland, Luxembourg, Belgium, Germany, "
-            "Netherlands, Nordics, UK, Spain, Greece, Finland, Italy, Ireland, Austria, Poland, Portugal, Remote EU outside France) may PASS.\n"
+            "Netherlands, Nordics, UK, Spain, Greece, Finland, Italy, Ireland, Austria, Poland, Portugal, etc.) may PASS.\n"
+            "0b. Strictly 100% Full Remote (MANDATORY EILCO RULE): REJECT ONLY if the listing explicitly states the internship is "
+            "strictly 100% full remote / remote-only with NO physical office or hybrid option. DO NOT reject hybrid, on-site, "
+            "'onsite or remote', or unspecified work modes.\n"
             if exclude_france
             else ""
         )
@@ -409,10 +412,10 @@ CANDIDATE GROUND TRUTH (DO NOT HALLUCINATE FACTS):
 - Core Technical Stack: Python, C#, TypeScript, SQL, PHP | PyTorch, ONNX Runtime (INT8/FP32), TensorFlow Lite, Hugging Face (WavLM), Scikit-learn, Computer Vision (MediaPipe, Grad-CAM XAI, Google ML Kit OCR), RAG Pipelines, Word2Vec / Gensim, LLM Orchestration | MLflow, DVC, Evidently AI, FastAPI, .NET Core, Next.js / React, Docker, Pytest, GCP (Firestore, Cloud Functions), Supabase, Git, CI/CD, Linux/WSL2.
 - Verified Experience & Projects:
   1. Founder & Lead Software Developer (Jun 2026 - Sep 2026) at Etiquette Jaune (Entrepreneurial Internship PEPITE): On-device Computer Vision OCR (Google ML Kit) + serverless TypeScript / Cloud Functions / Firestore backend with Firebase Auth (JWT custom claims) and Stripe payment flows.
-  2. PhaseGuard / VoxSync-Forensics (github.com/Badrouuu/PhaseGuard): Multimodal Audio-Video Deepfake Forensics fusing WavLM-base+ audio and ResNet-18/BiGRU MediaPipe lip-ROI encoders via 4-head Bidirectional Cross-Attention (6.37% EER / 0.9842 AUC on speaker-disjoint LAV-DF; 0.9850 AUC under H.264/AAC compression), ONNX Runtime INT8 quantization (-60% model size, -75% CPU P95 latency; 88.7 ms P95 GPU), Grad-CAM & Mel-spectrogram XAI, MLflow, Dockerized FastAPI (REST/WebSocket), React/Vite dashboard.
-  3. End-to-End MLOps Churn Prediction Pipeline (github.com/Badrouuu/mlops-churn-project): Reproducible Scikit-learn training & versioning with DVC and MLflow, containerized FastAPI/Uvicorn REST serving (Docker), Evidently AI data-drift monitoring, and Pytest/GitHub Actions CI/CD.
-  4. Antigravity / ResumeSquad (github.com/Badrouuu/ResumeSquad): Autonomous LLM & RAG pipeline using Google Gemini API, Playwright automation, structured JSON schemas, Supabase, and Next.js/TypeScript.
-  5. VectorWord / Guess-What (github.com/Badrouuu/Guess-What): FastAPI semantic search backend computing cosine similarity across multilingual Word2Vec embeddings + Docker, Next.js 15, Supabase.
+  2. PhaseGuard / VoxSync-Forensics (github.com/badroudine-bacar/PhaseGuard): Multimodal Audio-Video Deepfake Forensics fusing WavLM-base+ audio and ResNet-18/BiGRU MediaPipe lip-ROI encoders via 4-head Bidirectional Cross-Attention (6.37% EER / 0.9842 AUC on speaker-disjoint LAV-DF; 0.9850 AUC under H.264/AAC compression), ONNX Runtime INT8 quantization (-60% model size, -75% CPU P95 latency; 88.7 ms P95 GPU), Grad-CAM & Mel-spectrogram XAI, MLflow, Dockerized FastAPI (REST/WebSocket), React/Vite dashboard.
+  3. End-to-End MLOps Churn Prediction Pipeline (github.com/badroudine-bacar/mlops-churn-project): Reproducible Scikit-learn training & versioning with DVC and MLflow, containerized FastAPI/Uvicorn REST serving (Docker), Evidently AI data-drift monitoring, and Pytest/GitHub Actions CI/CD.
+  4. Antigravity / ResumeSquad (github.com/badroudine-bacar/ResumeSquad): Autonomous LLM & RAG pipeline using Google Gemini API, Playwright automation, structured JSON schemas, Supabase, and Next.js/TypeScript.
+  5. VectorWord / Guess-What (github.com/badroudine-bacar/Guess-What): FastAPI semantic search backend computing cosine similarity across multilingual Word2Vec embeddings + Docker, Next.js 15, Supabase.
   6. EILCO Project Management Platform (PIC): Relational SQL/PDO database design and backend ingestion pipeline for automated academic scheduling.
   7. Draw1: C# / .NET Core / Entity Framework Core / SQLite REST API with Swagger and Angular frontend.
 
@@ -891,7 +894,8 @@ Renvoie STRICTEMENT un JSON valide avec cette structure exacte :
                 f'France &nbsp;|&nbsp; <a href="tel:+33767560786" color="#1E3A8A">+33 7 67 56 07 86</a> &nbsp;|&nbsp; '
                 f'<a href="mailto:{self.candidate_email}" color="#1E3A8A">{self.candidate_email}</a> &nbsp;|&nbsp; '
                 f'<a href="https://www.linkedin.com/in/badroudine-bacar/" color="#1E3A8A">LinkedIn</a> &nbsp;|&nbsp; '
-                f'<a href="https://github.com/Badrouuu" color="#1E3A8A">GitHub</a>'
+                f'<a href="https://github.com/badroudine-bacar" color="#1E3A8A">GitHub</a> &nbsp;|&nbsp; '
+                f'<a href="https://portfolio-mauve-mu-9tkdwyzqpa.vercel.app" color="#1E3A8A">Portfolio</a>'
             )
         else:
             avail_line = "Available March 2027 – 6-Month End-of-Studies Internship | EU Citizen (No Visa Sponsorship Required)"
@@ -900,7 +904,8 @@ Renvoie STRICTEMENT un JSON valide avec cette structure exacte :
                 f'<a href="tel:+33767560786" color="#1E3A8A">+33 7 67 56 07 86</a> &nbsp;|&nbsp; '
                 f'<a href="mailto:{self.candidate_email}" color="#1E3A8A">{self.candidate_email}</a> &nbsp;|&nbsp; '
                 f'<a href="https://www.linkedin.com/in/badroudine-bacar/" color="#1E3A8A">LinkedIn</a> &nbsp;|&nbsp; '
-                f'<a href="https://github.com/Badrouuu" color="#1E3A8A">GitHub</a>'
+                f'<a href="https://github.com/badroudine-bacar" color="#1E3A8A">GitHub</a> &nbsp;|&nbsp; '
+                f'<a href="https://portfolio-mauve-mu-9tkdwyzqpa.vercel.app" color="#1E3A8A">Portfolio</a>'
             )
 
         elements.append(Paragraph(avail_line, avail_st))
@@ -1095,7 +1100,7 @@ CONSIGNES STRICTES DE RÉDACTION (STYLE HUMAIN, SOBRE, 180-220 MOTS) :
    - Signature exacte sur 3 lignes :
      Best regards, (ou Cordialement,)
      Badroudine Bacar
-     badroudinebacar@gmail.com | +33 7 67 56 07 86 | linkedin.com/in/badroudine-bacar | github.com/Badrouuu
+     badroudinebacar@gmail.com | +33 7 67 56 07 86 | linkedin.com/in/badroudine-bacar | github.com/badroudine-bacar | portfolio-mauve-mu-9tkdwyzqpa.vercel.app
 4. {lang_instruction}"""
 
         user_prompt = f"""OFFRE D'EMPLOI CIBLE :
@@ -1127,7 +1132,7 @@ I am available for a 6-month internship starting in March 2027 and ready to relo
 
 Best regards,
 {self.candidate_name}
-{self.candidate_email} | {self.candidate_phone} | linkedin.com/in/badroudine-bacar | github.com/Badrouuu"""
+{self.candidate_email} | {self.candidate_phone} | linkedin.com/in/badroudine-bacar | github.com/badroudine-bacar | portfolio-mauve-mu-9tkdwyzqpa.vercel.app"""
         else:
             return f"""Madame, Monsieur,
 
@@ -1141,7 +1146,7 @@ Je suis disponible pour un stage de 6 mois dès mars 2027 et prêt à m'installe
 
 Cordialement,
 {self.candidate_name}
-{self.candidate_email} | {self.candidate_phone} | linkedin.com/in/badroudine-bacar | github.com/Badrouuu"""
+{self.candidate_email} | {self.candidate_phone} | linkedin.com/in/badroudine-bacar | github.com/badroudine-bacar | portfolio-mauve-mu-9tkdwyzqpa.vercel.app"""
 
     def export_pdf(
         self,
