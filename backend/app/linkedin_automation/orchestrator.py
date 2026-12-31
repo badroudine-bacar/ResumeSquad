@@ -35,27 +35,71 @@ from .discord_notifier import DiscordNotifier
 from .supabase_sync import SupabaseSync
 
 
-# Ordre strict de priorité des domaines d'opportunités (Demandé par l'utilisateur) :
-# 1. IA -> 2. Agentic -> 3. Computer Vision -> 4. ML -> 5. Cloud -> 6. Software Eng -> 7. Full Stack / Backend -> 8. Data
-# Requêtes booléennes STRICTEMENT parenthésées : (...domaine...) AND ("Intern" OR "Internship" OR "Stage")
+# Hubs européens prioritaires hors France (inclut Suisse et UK qui sont EXCLUS de geoId=91000002 Union Européenne !)
+CORE_TECH_HUBS = [
+    "Suisse",
+    "Pays-Bas",
+    "Allemagne",
+    "Belgique",
+    "Luxembourg",
+    "United Kingdom",
+    "Irlande",
+    "Suède",
+    "Espagne",
+]
+
+# Requêtes élargies haute couverture (capture "AI Intern", "ML Intern", "Python Intern", "Software Intern", "Placement", etc.)
 # f_e=False partout : ~35% des recruteurs oublient le tag LinkedIn 'Stage (f_E=1)' alors que le titre dit bien 'Intern'.
-# Notre filtre 0-token is_internship_or_thesis() écarte déjà 100% des CDI / Senior sans rien perdre.
 DOMAIN_PRIORITIES = [
-    {"prio": 1, "domain": "IA / Intelligence Artificielle (Stage)", "kw": '("Artificial Intelligence" OR "AI Engineer") AND ("Intern" OR "Internship")', "f_e": False},
-    {"prio": 2, "domain": "Agentic AI / LLM / RAG (Stage)", "kw": '("LLM" OR "Agentic" OR "Generative AI" OR "NLP") AND ("Intern" OR "Internship")', "f_e": False},
-    {"prio": 3, "domain": "AI Security / LLM Security / Cyber AI (Stage)", "kw": '("AI Security" OR "LLM Security" OR "ML Security" OR "AI Cybersecurity" OR "Cyber AI") AND ("Intern" OR "Internship")', "f_e": False},
-    {"prio": 4, "domain": "Security Data Science / Fraud & Anomaly & Threat Detection (Stage)", "kw": '("Security Data Scientist" OR "Fraud Detection" OR "Anomaly Detection" OR "Threat Detection") AND ("Intern" OR "Internship")', "f_e": False},
-    {"prio": 5, "domain": "DevSecOps / Cloud Security / AppSec Dev (Stage)", "kw": '("DevSecOps" OR "Application Security" OR "AppSec" OR "Cloud Security") AND ("Intern" OR "Internship")', "f_e": False},
-    {"prio": 6, "domain": "Software Engineering (Stage)", "kw": '("Software Engineer" OR "Software Developer") AND ("Intern" OR "Internship")', "f_e": False},
-    {"prio": 7, "domain": "Full Stack / Backend / Frontend (Stage)", "kw": '("Full Stack" OR "Full-Stack" OR "Backend" OR "Frontend") AND ("Intern" OR "Internship")', "f_e": False},
-    {"prio": 8, "domain": "Machine Learning & Deep Learning (Stage)", "kw": '("Machine Learning" OR "Deep Learning") AND ("Intern" OR "Internship")', "f_e": False},
-    {"prio": 9, "domain": "Computer Vision (Stage)", "kw": '("Computer Vision" OR "Image Processing") AND ("Intern" OR "Internship")', "f_e": False},
-    {"prio": 10, "domain": "Master Thesis / MSc Thesis CS & AI & Cyber AI", "kw": '("Master Thesis" OR "MSc Thesis") AND ("AI" OR "Machine Learning" OR "Software" OR "Security" OR "Data")', "f_e": False},
-    {"prio": 11, "domain": "Stage Développeur / IA / Cyber IA / AppSec (FR Hors-France)", "kw": '("Stage" OR "Stagiaire" OR "PFE") AND ("Développeur" OR "Full Stack" OR "Intelligence Artificielle" OR "DevSecOps" OR "AppSec" OR "Informatique")', "f_e": False, "locations": ["Luxembourg", "Suisse", "Belgique"]},
-    {"prio": 12, "domain": "Cloud & DevOps & MLOps (Stage)", "kw": '("Cloud" OR "DevOps" OR "MLOps") AND ("Intern" OR "Internship")', "f_e": False},
-    {"prio": 13, "domain": "Mobile / Flutter / Embedded / CS (Stage)", "kw": '("Computer Science" OR "Mobile" OR "Flutter" OR "Embedded") AND ("Intern" OR "Internship")', "f_e": False},
-    {"prio": 14, "domain": "Data Science & Data Engineering (Stage)", "kw": '("Data Science" OR "Data Engineer") AND ("Intern" OR "Internship")', "f_e": False},
-    {"prio": 15, "domain": "Graduation Internship CS / Dev / AI / Security", "kw": '"Graduation Internship" AND ("Software" OR "AI" OR "Data" OR "Machine Learning" OR "Security")', "f_e": False},
+    {
+        "prio": 1,
+        "domain": "AI / ML / Deep Learning / LLM / GenAI (Multi-Hubs)",
+        "kw": '("AI" OR "Artificial Intelligence" OR "Machine Learning" OR "ML" OR "Deep Learning" OR "LLM" OR "GenAI") AND ("Intern" OR "Internship" OR "Working Student" OR "Master Thesis")',
+        "f_e": False,
+        "locations": CORE_TECH_HUBS,
+    },
+    {
+        "prio": 2,
+        "domain": "Software / Python / Full-Stack / Backend (Multi-Hubs)",
+        "kw": '("Software" OR "Python" OR "Full Stack" OR "Full-Stack" OR "Backend" OR "Developer") AND ("Intern" OR "Internship" OR "Placement" OR "Working Student")',
+        "f_e": False,
+        "locations": CORE_TECH_HUBS,
+    },
+    {
+        "prio": 3,
+        "domain": "AI Security / LLM Sec / Fraud & Anomaly / DevSecOps / AppSec",
+        "kw": '("AI Security" OR "LLM Security" OR "Fraud Detection" OR "Anomaly Detection" OR "Threat Detection" OR "DevSecOps" OR "AppSec" OR "Application Security" OR "Cloud Security") AND ("Intern" OR "Internship")',
+        "f_e": False,
+        "locations": ["Europe", "Suisse", "United Kingdom"],
+    },
+    {
+        "prio": 4,
+        "domain": "Computer Vision / Multimodal / Speech / AI Research",
+        "kw": '("Computer Vision" OR "Multimodal" OR "Deepfake" OR "NLP" OR "Speech" OR "Research Intern") AND ("Intern" OR "Internship" OR "Thesis")',
+        "f_e": False,
+        "locations": ["Europe", "Suisse", "United Kingdom"],
+    },
+    {
+        "prio": 5,
+        "domain": "MLOps / Cloud / DevOps / Data Science & Engineering",
+        "kw": '("MLOps" OR "Data Science" OR "Data Engineer" OR "Cloud" OR "DevOps") AND ("Intern" OR "Internship" OR "Graduation")',
+        "f_e": False,
+        "locations": ["Europe", "Suisse", "United Kingdom"],
+    },
+    {
+        "prio": 6,
+        "domain": "Stages Francophones Hors-France (LU / CH / BE)",
+        "kw": '("Stage" OR "Stagiaire" OR "PFE") AND ("IA" OR "Intelligence Artificielle" OR "Développeur" OR "Full Stack" OR "Data" OR "DevSecOps" OR "AppSec" OR "Informatique")',
+        "f_e": False,
+        "locations": ["Luxembourg", "Suisse", "Belgique"],
+    },
+    {
+        "prio": 7,
+        "domain": "Master Thesis / Graduation Internship / Industrial Placement",
+        "kw": '("Master Thesis" OR "MSc Thesis" OR "Graduation Internship" OR "Industrial Placement") AND ("AI" OR "Machine Learning" OR "Software" OR "Data" OR "Computer Science")',
+        "f_e": False,
+        "locations": ["Europe", "Suisse", "United Kingdom"],
+    },
 ]
 
 
@@ -557,10 +601,9 @@ class LinkedInEasyApplyOrchestrator:
             queue = resumed_queue
             seen_job_ids = {str(j.get("id")) for j in queue if j.get("id")}
         else:
-            # Scraping de la file d'attente :
-            # En mode --exhaustive, on fait 2 passes complètes (1. Easy Apply f_AL=true, 2. Tous portails) + pagination pages 1-4
-            target_queue_size = 500 if self.exhaustive else max(80, self.max_applications * 3)
-            per_track_cap = 25 if self.exhaustive else max(8, (target_queue_size // len(DOMAIN_PRIORITIES)) + 3)
+            # Scraping de la file d'attente Multi-Hubs (haute couverture Suisse + UK + UE hors France)
+            target_queue_size = 600 if self.exhaustive else max(100, self.max_applications * 3)
+            per_hub_cap = 40 if self.exhaustive else max(12, (target_queue_size // len(DOMAIN_PRIORITIES)) + 5)
             queue = []
             seen_job_ids = set()
 
@@ -594,7 +637,13 @@ class LinkedInEasyApplyOrchestrator:
                             if (self.exclude_france and track.get("locations") and "europe" in self.location.lower())
                             else [self.location]
                         )
-                        offsets = [0, 25, 50, 75] if self.exhaustive else [0]
+                        # Pagination adaptative : 2 pages (50 offres) par pays sur les pistes multi-hubs (9 pays = 450 cartes),
+                        # 4 pages (100 offres) sur les requêtes larges Europe.
+                        offsets = (
+                            ([0, 25] if len(track_locations) >= 5 else [0, 25, 50, 75])
+                            if self.exhaustive
+                            else [0]
+                        )
                         track_added = 0
                         for target_loc in track_locations:
                             for offset in offsets:
@@ -602,7 +651,7 @@ class LinkedInEasyApplyOrchestrator:
                                     break
                                 page_lbl = f" [Page {(offset // 25) + 1}]" if self.exhaustive else ""
                                 print(f"\n🔎 [Piste {p_num}/{len(DOMAIN_PRIORITIES)} : {p_name}]{page_lbl} Sourcing : {p_kw} ({target_loc})...")
-                                track_limit = min(per_track_cap, target_queue_size - len(queue))
+                                track_limit = min(per_hub_cap, target_queue_size - len(queue))
                                 sub_queue = self.browser_agent.search_easy_apply_jobs(
                                     keywords=p_kw,
                                     location=target_loc,

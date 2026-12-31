@@ -9,8 +9,8 @@ cd /d "%~dp0"
 :menu
 echo ====================================================================
 echo    ResumeSquad - Stages Europe [Mode Preparation - 0 Envoi Auto]
-echo    Couverture : Toute l'Europe + Suisse [France Exclue - EILCO]
-echo    Sources    : LinkedIn Stages Europe (Sans f_E=1, Scroll 25/page) + Greenhouse/Lever
+echo    Couverture : Multi-Hubs (Suisse, UK, NL, DE, BE, LU, IE, SE, ES + UE) [France Exclue]
+echo    Sources    : LinkedIn Multi-Hubs (7j sans doublon) + Greenhouse + Lever + Ashby API
 echo    Sortie     : Toutes offres PASS -> CV + Lettre PDF + Contact RH + Discord + Supabase
 echo ====================================================================
 
@@ -57,8 +57,8 @@ if "%HAS_SESSION%"=="0" (
 )
 
 echo.
-echo  [1] SCAN QUOTIDIEN -24h EUROPE [Offres fraiches du jour : LinkedIn Easy Apply + Externes + Greenhouse/Lever]
-echo  [2] SCAN RATTRAPAGE 7 JOURS EUROPE [Si tu n'as pas lance depuis plusieurs jours, pages 1-4]
+echo  [1] SCAN COMPLET 7 JOURS MULTI-HUBS [Recommande : Suisse/UK/NL/DE/BE/LU/SE/IE/ES + Greenhouse/Lever/Ashby]
+echo  [2] SCAN RATTRAPAGE TOTAL [Toutes offres actives sans limite de date + Greenhouse/Lever/Ashby]
 echo  [3] Connexion / Verification Session LinkedIn [Fenetre ouverte]
 echo  [4] Lancer le Dashboard Web ResumeSquad [http://localhost:3000]
 echo  [0] Quitter
@@ -69,33 +69,33 @@ set /p choice="Votre choix (0-4) : "
 if "%choice%"=="1" (
     echo.
     echo ====================================================================
-    echo  [ETAPE 1/2] Scan Quotidien -24h LinkedIn Europe [Stages uniquement, Easy Apply + Externes]
-    echo  Toutes les offres valides -> CV + Lettre + Discord + Supabase [0 envoi auto]
+    echo  [ETAPE 1/2] Scan Multi-Hubs 7 Jours LinkedIn [Suisse + UK + UE Hors-France]
+    echo  Zero doublon via Supabase/cache -> CV + Lettre + Contact RH + Discord [0 envoi auto]
     echo ====================================================================
-    %PY_CMD% backend\run_linkedin_easy_apply.py --once --all-jobs --exhaustive --prepare-only --location "Europe" --keywords "all" --time-filter 24h --max-apps 200 --exclude-france --allow-high-competition
+    %PY_CMD% backend\run_linkedin_easy_apply.py --once --all-jobs --exhaustive --prepare-only --location "Europe" --keywords "all" --time-filter week --max-apps 250 --exclude-france --allow-high-competition
     echo.
     echo ====================================================================
-    echo  [ETAPE 2/2] Scan Startups IA Europe [Greenhouse + Lever API direct - 0 envoi auto]
+    echo  [ETAPE 2/2] Scan Startups & Licornes IA Europe [Greenhouse + Lever + Ashby API]
     echo ====================================================================
-    %PY_CMD% backend\run_ats_boards.py --prepare-only --max-apps 100
+    %PY_CMD% backend\run_ats_boards.py --prepare-only --max-apps 150
     echo.
-    echo [OK] Scan Quotidien -24h termine ! Dossiers prets dans backend\output\, Discord et Supabase.
+    echo [OK] Scan Complet 7 Jours termine ! Dossiers prets dans backend\output\, Discord et Supabase.
     pause
     goto menu
 )
 if "%choice%"=="2" (
     echo.
     echo ====================================================================
-    echo  [ETAPE 1/2] Scan Rattrapage 7 Jours LinkedIn Europe [Stages uniquement, pages 1-4]
+    echo  [ETAPE 1/2] Scan Rattrapage Total LinkedIn [Toutes offres actives, Multi-Hubs]
     echo ====================================================================
-    %PY_CMD% backend\run_linkedin_easy_apply.py --once --all-jobs --exhaustive --prepare-only --location "Europe" --keywords "all" --time-filter week --max-apps 300 --exclude-france --allow-high-competition
+    %PY_CMD% backend\run_linkedin_easy_apply.py --once --all-jobs --exhaustive --prepare-only --location "Europe" --keywords "all" --time-filter all --max-apps 350 --exclude-france --allow-high-competition
     echo.
     echo ====================================================================
-    echo  [ETAPE 2/2] Scan Startups IA Europe [Greenhouse + Lever API direct - 0 envoi auto]
+    echo  [ETAPE 2/2] Scan Startups & Licornes IA Europe [Greenhouse + Lever + Ashby API]
     echo ====================================================================
-    %PY_CMD% backend\run_ats_boards.py --prepare-only --max-apps 100
+    %PY_CMD% backend\run_ats_boards.py --prepare-only --max-apps 150
     echo.
-    echo [OK] Scan Rattrapage 7 jours termine !
+    echo [OK] Scan Rattrapage Total termine !
     pause
     goto menu
 )

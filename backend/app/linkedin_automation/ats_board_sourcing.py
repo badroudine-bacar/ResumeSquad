@@ -15,6 +15,7 @@ import html
 import subprocess
 import urllib.request
 import urllib.error
+import concurrent.futures
 from pathlib import Path
 from datetime import datetime
 from typing import Dict, Any, List, Optional, Tuple
@@ -23,6 +24,7 @@ from .browser_agent import (
     detect_offer_language,
     requires_non_en_fr,
     is_relevant_tech_role,
+    is_internship_or_thesis,
     is_unpaid_offer,
     is_paid_placement_agency,
     is_france_location,
@@ -33,54 +35,93 @@ from .discord_notifier import DiscordNotifier
 from .supabase_sync import SupabaseSync
 
 
-# Entreprises Tech / IA européennes (Suisse, Allemagne, Pays-Bas, Irlande, Belgique, Luxembourg, Remote EU)
+# Boards vérifiés LIVE (HTTP 200) — Entreprises Tech / IA présentes en Europe / Suisse / UK
 GREENHOUSE_BOARDS: List[Tuple[str, str]] = [
-    ("adyen", "Adyen"),
-    ("celonis", "Celonis"),
-    ("deepl", "DeepL"),
-    ("helsing", "Helsing"),
-    ("wayve", "Wayve"),
-    ("synthesia", "Synthesia"),
+    ("anthropic", "Anthropic"),
     ("databricks", "Databricks"),
     ("stripe", "Stripe"),
     ("cloudflare", "Cloudflare"),
     ("datadog", "Datadog"),
-    ("gitlab", "GitLab"),
+    ("adyen", "Adyen"),
+    ("celonis", "Celonis"),
+    ("helsing", "Helsing"),
     ("elastic", "Elastic"),
-    ("sonarsource", "Sonar"),
-    ("scandit", "Scandit"),
-    ("anybotics", "ANYbotics"),
-    ("nexthink", "Nexthink"),
-    ("n26", "N26"),
-    ("personio", "Personio"),
-    ("getyourguide", "GetYourGuide"),
+    ("gitlab", "GitLab"),
+    ("coinbase", "Coinbase"),
+    ("sumup", "SumUp"),
+    ("hellofresh", "HelloFresh"),
+    ("wolt", "Wolt"),
+    ("intercom", "Intercom"),
+    ("deliveroo", "Deliveroo"),
+    ("reddit", "Reddit"),
     ("flix", "Flix"),
-    ("bolt", "Bolt"),
-    ("wise", "Wise"),
-    ("checkoutcom", "Checkout.com"),
-    ("truelayer", "TrueLayer"),
-    ("isomorphic", "Isomorphic Labs"),
+    ("figma", "Figma"),
+    ("scaleai", "Scale AI"),
     ("graphcore", "Graphcore"),
-    ("alephalpha", "Aleph Alpha"),
-    ("qdrant", "Qdrant"),
+    ("mozilla", "Mozilla"),
+    ("twilio", "Twilio"),
+    ("dropbox", "Dropbox"),
+    ("duolingo", "Duolingo"),
+    ("monzo", "Monzo"),
+    ("cabify", "Cabify"),
+    ("gocardless", "GoCardless"),
+    ("algolia", "Algolia"),
+    ("wise", "Wise"),
+    ("n26", "N26"),
+    ("contentful", "Contentful"),
+    ("scandit", "Scandit"),
+    ("airtable", "Airtable"),
+    ("wallapop", "Wallapop"),
+    ("typeform", "Typeform"),
 ]
 
 LEVER_BOARDS: List[Tuple[str, str]] = [
-    ("mistral", "Mistral AI"),
-    ("huggingface", "Hugging Face"),
-    ("anyscale", "Anyscale"),
     ("palantir", "Palantir"),
-    ("spotify", "Spotify"),
-    ("klarna", "Klarna"),
-    ("vinted", "Vinted"),
+    ("pigment", "Pigment"),
+    ("swile", "Swile"),
+    ("contentsquare", "Contentsquare"),
+    ("vestiairecollective", "Vestiaire Collective"),
+    ("blablacar", "BlaBlaCar"),
+]
+
+# Startups & licornes IA modernes sur Ashby (API JSON publique officielle, zéro login)
+ASHBY_BOARDS: List[Tuple[str, str]] = [
+    ("openai", "OpenAI"),
+    ("snowflake", "Snowflake"),
+    ("harvey", "Harvey"),
+    ("legora", "Legora"),
+    ("sierra", "Sierra"),
+    ("ramp", "Ramp"),
+    ("perplexity", "Perplexity"),
+    ("cohere", "Cohere"),
+    ("wayve", "Wayve"),
     ("alan", "Alan"),
-    ("doctolib", "Doctolib"),
-    ("payfit", "PayFit"),
-    ("backmarket", "Back Market"),
-    ("revolut", "Revolut"),
-    ("deliveroo", "Deliveroo"),
-    ("criteo", "Criteo"),
-    ("contentful", "Contentful"),
+    ("langchain", "LangChain"),
+    ("mercor", "Mercor"),
+    ("n8n", "n8n"),
+    ("supabase", "Supabase"),
+    ("modal", "Modal"),
+    ("lovable", "Lovable"),
+    ("elevenlabs", "ElevenLabs"),
+    ("taktile", "Taktile"),
+    ("writer", "Writer"),
+    ("vanta", "Vanta"),
+    ("snyk", "Snyk"),
+    ("linear", "Linear"),
+    ("replit", "Replit"),
+    ("dust", "Dust"),
+    ("granola", "Granola"),
+    ("attio", "Attio"),
+    ("parloa", "Parloa"),
+    ("multiverse", "Multiverse"),
+    ("synthesia", "Synthesia"),
+    ("pinecone", "Pinecone"),
+    ("posthog", "PostHog"),
+    ("photoroom", "Photoroom"),
+    ("deepl", "DeepL"),
+    ("llamaindex", "LlamaIndex"),
+    ("poolside", "Poolside"),
+    ("weaviate", "Weaviate"),
 ]
 
 EUROPE_LOCATION_SIGNALS = (
@@ -102,7 +143,9 @@ NON_EU_EXCLUSIVE_SIGNALS = (
 )
 
 INTERN_TITLE_SIGNALS = (
-    "intern", "internship", "stage", "stagiaire", "master thesis", "msc thesis", "graduation", "pfe", "thesis",
+    "intern", "internship", "stage", "stagiaire", "master thesis", "msc thesis",
+    "graduation", "pfe", "thesis", "working student", "placement", "msc student",
+    "master student", "trainee", "off-cycle",
 )
 
 
@@ -128,11 +171,10 @@ def is_short_summer_internship(title: str = "", desc: str = "") -> bool:
 
 
 def is_eligible_eu_intern_posting(title: str, location: str, exclude_france: bool = True) -> bool:
-    """Vérifie rapidement qu'une offre Greenhouse/Lever est un stage/thèse situé en Europe (hors France si EILCO)."""
-    t_low = (title or "").lower()
+    """Vérifie rapidement qu'une offre Greenhouse/Lever/Ashby est un VRAI stage/thèse (word-boundary strict, pas 'International'/'Internal') situé en Europe (hors France si EILCO)."""
     loc_low = (location or "").lower()
 
-    if not any(sig in t_low for sig in INTERN_TITLE_SIGNALS):
+    if not is_internship_or_thesis(title)[0]:
         return False
 
     if exclude_france and (is_france_location(location) or is_france_location(title)):
@@ -178,6 +220,84 @@ def fetch_greenhouse_jobs(slug: str, company_name: str, exclude_france: bool = T
     return results
 
 
+def fetch_ashby_jobs(slug: str, company_name: str, exclude_france: bool = True) -> List[Dict[str, Any]]:
+    """Interroge l'API JSON publique officielle d'Ashby (startups IA) et retourne les stages Europe."""
+    url = f"https://api.ashbyhq.com/posting-api/job-board/{slug}"
+    results: List[Dict[str, Any]] = []
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "ResumeSquadATS/1.0", "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            if resp.status != 200:
+                return []
+            payload = json.loads(resp.read().decode("utf-8"))
+            for j in payload.get("jobs", []):
+                title = str(j.get("title") or "").strip()
+                primary_loc = str(j.get("location") or "").strip()
+                sec_locs = [
+                    str((sl or {}).get("location") or "").strip()
+                    for sl in (j.get("secondaryLocations") or [])
+                    if isinstance(sl, dict)
+                ]
+                all_locs = [l for l in [primary_loc, *sec_locs] if l]
+                location = " / ".join(all_locs) if all_locs else primary_loc
+                if not is_eligible_eu_intern_posting(title, location, exclude_france=exclude_france):
+                    continue
+                desc = str(j.get("descriptionPlain") or "").strip() or strip_html(j.get("descriptionHtml") or "")
+                job_url = str(j.get("jobUrl") or j.get("applyUrl") or "").strip()
+                if not job_url:
+                    continue
+                results.append({
+                    "id": f"ashby-{slug}-{j.get('id')}",
+                    "company": company_name,
+                    "title": title,
+                    "location": location,
+                    "url": job_url,
+                    "description": desc,
+                    "ats_provider": "ashby",
+                })
+    except Exception:
+        pass
+    return results
+
+
+def _append_local_ats_history(base_dir: Path, entry: Dict[str, Any]):
+    """Sauvegarde aussi l'offre ATS dans backend/data/applications_history.json pour visibilité locale complète."""
+    try:
+        hist_file = base_dir / "data" / "applications_history.json"
+        hist_file.parent.mkdir(parents=True, exist_ok=True)
+        existing: List[Dict[str, Any]] = []
+        if hist_file.exists():
+            try:
+                loaded = json.loads(hist_file.read_text(encoding="utf-8"))
+                if isinstance(loaded, list):
+                    existing = loaded
+            except Exception:
+                existing = []
+        if any(a.get("id") == entry.get("id") for a in existing):
+            return
+        crm_row = {
+            "id": entry.get("id"),
+            "company": entry.get("company"),
+            "title": entry.get("title"),
+            "location": entry.get("location"),
+            "country": "International",
+            "appliedDate": datetime.now().strftime("%Y-%m-%d"),
+            "atsScore": min(99, 75 + int(entry.get("priority_score") or 7) * 2),
+            "status": entry.get("status", "a_finaliser_manuellement"),
+            "cv_name": entry.get("cv_name", ""),
+            "notes": entry.get("reason", ""),
+            "jobUrl": entry.get("portal_url") or entry.get("url"),
+            "url": entry.get("url"),
+            "source": f"ATS Direct ({str(entry.get('mode') or 'ats').upper()})",
+            "dry_run": False,
+            "screenshot": entry.get("screenshot") or None,
+        }
+        existing.insert(0, crm_row)
+        hist_file.write_text(json.dumps(existing, indent=2, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
+
+
 def fetch_lever_jobs(slug: str, company_name: str, exclude_france: bool = True) -> List[Dict[str, Any]]:
     """Interroge l'API publique Lever d'une entreprise et retourne les offres de stage Europe."""
     url = f"https://api.lever.co/v0/postings/{slug}?mode=json"
@@ -221,6 +341,84 @@ def fetch_lever_jobs(slug: str, company_name: str, exclude_france: bool = True) 
     return results
 
 
+def fetch_ashby_jobs(slug: str, company_name: str, exclude_france: bool = True) -> List[Dict[str, Any]]:
+    """Interroge l'API JSON publique officielle d'Ashby (startups IA) et retourne les stages Europe."""
+    url = f"https://api.ashbyhq.com/posting-api/job-board/{slug}"
+    results: List[Dict[str, Any]] = []
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "ResumeSquadATS/1.0", "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            if resp.status != 200:
+                return []
+            payload = json.loads(resp.read().decode("utf-8"))
+            for j in payload.get("jobs", []):
+                title = str(j.get("title") or "").strip()
+                primary_loc = str(j.get("location") or "").strip()
+                sec_locs = [
+                    str((sl or {}).get("location") or "").strip()
+                    for sl in (j.get("secondaryLocations") or [])
+                    if isinstance(sl, dict)
+                ]
+                all_locs = [l for l in [primary_loc, *sec_locs] if l]
+                location = " / ".join(all_locs) if all_locs else primary_loc
+                if not is_eligible_eu_intern_posting(title, location, exclude_france=exclude_france):
+                    continue
+                desc = str(j.get("descriptionPlain") or "").strip() or strip_html(j.get("descriptionHtml") or "")
+                job_url = str(j.get("jobUrl") or j.get("applyUrl") or "").strip()
+                if not job_url:
+                    continue
+                results.append({
+                    "id": f"ashby-{slug}-{j.get('id')}",
+                    "company": company_name,
+                    "title": title,
+                    "location": location,
+                    "url": job_url,
+                    "description": desc,
+                    "ats_provider": "ashby",
+                })
+    except Exception:
+        pass
+    return results
+
+
+def _append_local_ats_history(base_dir: Path, entry: Dict[str, Any]):
+    """Sauvegarde aussi l'offre ATS dans backend/data/applications_history.json pour visibilité locale complète."""
+    try:
+        hist_file = base_dir / "data" / "applications_history.json"
+        hist_file.parent.mkdir(parents=True, exist_ok=True)
+        existing: List[Dict[str, Any]] = []
+        if hist_file.exists():
+            try:
+                loaded = json.loads(hist_file.read_text(encoding="utf-8"))
+                if isinstance(loaded, list):
+                    existing = loaded
+            except Exception:
+                existing = []
+        if any(a.get("id") == entry.get("id") for a in existing):
+            return
+        crm_row = {
+            "id": entry.get("id"),
+            "company": entry.get("company"),
+            "title": entry.get("title"),
+            "location": entry.get("location"),
+            "country": "International",
+            "appliedDate": datetime.now().strftime("%Y-%m-%d"),
+            "atsScore": min(99, 75 + int(entry.get("priority_score") or 7) * 2),
+            "status": entry.get("status", "a_finaliser_manuellement"),
+            "cv_name": entry.get("cv_name", ""),
+            "notes": entry.get("reason", ""),
+            "jobUrl": entry.get("portal_url") or entry.get("url"),
+            "url": entry.get("url"),
+            "source": f"ATS Direct ({str(entry.get('mode') or 'ats').upper()})",
+            "dry_run": False,
+            "screenshot": entry.get("screenshot") or None,
+        }
+        existing.insert(0, crm_row)
+        hist_file.write_text(json.dumps(existing, indent=2, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
+
+
 def run_ats_boards_cycle(
     max_applications: int = 10,
     headless: bool = False,
@@ -245,10 +443,24 @@ def run_ats_boards_cycle(
     sb = SupabaseSync()
 
     print("=" * 72)
-    print(f"🚀 [ATS Direct Worker] Scan Greenhouse ({len(GREENHOUSE_BOARDS)}) + Lever ({len(LEVER_BOARDS)})")
+    print(f"🚀 [ATS Direct Worker] Scan parallèle Greenhouse ({len(GREENHOUSE_BOARDS)}) + Lever ({len(LEVER_BOARDS)}) + Ashby ({len(ASHBY_BOARDS)})")
     print("=" * 72)
 
     applied_ids = set()
+    local_hist_file = base_dir / "data" / "applications_history.json"
+    if local_hist_file.exists():
+        try:
+            for row in json.loads(local_hist_file.read_text(encoding="utf-8")):
+                if row.get("id"):
+                    applied_ids.add(str(row["id"]))
+                if row.get("url"):
+                    applied_ids.add(str(row["url"]).strip().rstrip("/"))
+                comp = (row.get("company") or "").lower().strip()
+                tit = (row.get("title") or "").lower().strip()
+                if comp and tit:
+                    applied_ids.add(f"{comp}::{tit}")
+        except Exception:
+            pass
     if sb.is_configured():
         for row in sb.fetch_all_applications():
             if row.get("id"):
@@ -261,17 +473,27 @@ def run_ats_boards_cycle(
                 applied_ids.add(f"{comp}::{tit}")
 
     discovered: List[Dict[str, Any]] = []
-    for slug, comp in GREENHOUSE_BOARDS:
-        found = fetch_greenhouse_jobs(slug, comp, exclude_france=exclude_france)
-        if found:
-            print(f"   🌱 [Greenhouse] {comp} : {len(found)} stage(s)/thèse(s) Europe détecté(s)")
-            discovered.extend(found)
+    fetch_tasks = (
+        [("greenhouse", slug, comp) for slug, comp in GREENHOUSE_BOARDS]
+        + [("lever", slug, comp) for slug, comp in LEVER_BOARDS]
+        + [("ashby", slug, comp) for slug, comp in ASHBY_BOARDS]
+    )
 
-    for slug, comp in LEVER_BOARDS:
-        found = fetch_lever_jobs(slug, comp, exclude_france=exclude_france)
-        if found:
-            print(f"   ⚡ [Lever] {comp} : {len(found)} stage(s)/thèse(s) Europe détecté(s)")
-            discovered.extend(found)
+    def _run_fetch(task):
+        prov, slug, comp = task
+        if prov == "greenhouse":
+            return prov, comp, fetch_greenhouse_jobs(slug, comp, exclude_france=exclude_france)
+        elif prov == "lever":
+            return prov, comp, fetch_lever_jobs(slug, comp, exclude_france=exclude_france)
+        else:
+            return prov, comp, fetch_ashby_jobs(slug, comp, exclude_france=exclude_france)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=15) as executor:
+        for prov, comp, found in executor.map(_run_fetch, fetch_tasks):
+            if found:
+                icon = "🌱" if prov == "greenhouse" else ("⚡" if prov == "lever" else "🟣")
+                print(f"   {icon} [{prov.capitalize()}] {comp} : {len(found)} stage(s)/thèse(s) Europe détecté(s)")
+                discovered.extend(found)
 
     print(f"\n📋 [ATS Direct] {len(discovered)} offre(s) brute(s) collectée(s) avant filtrage.")
     if not discovered:
@@ -390,6 +612,7 @@ def run_ats_boards_cycle(
             }
             if sb.is_configured():
                 sb.upsert_application(entry)
+            _append_local_ats_history(base_dir, entry)
             discord.notify_manual_action_required(
                 company=company,
                 title=title,

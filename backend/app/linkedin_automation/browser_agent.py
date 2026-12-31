@@ -326,7 +326,13 @@ def is_internship_or_thesis(title: str = "", desc: str = "") -> Tuple[bool, str]
     Écarte immédiatement les CDI / postes Senior / Lead / Staff / Principal / Manager / Ingénieur classique.
     """
     t = (title or "").lower().strip()
-    intern_title_pat = r"\b(?:intern|internship|interns|stage|stagiaire|pfe|thesis|m[ée]moire|graduation|co-?op|student\s+intern|working\s+student|trainee|apprentice|praktikum|praktikant|werkstudent|masterarbeit|afstudeer\w*|research\s+intern)\b"
+    intern_title_pat = (
+        r"\b(?:intern|internship|interns|stage|stagiaire|pfe|thesis|m[ée]moire|graduation|co-?op|"
+        r"student\s+intern|working\s+student|trainee|apprentice|praktikum|praktikant|werkstudent|"
+        r"masterarbeit|afstudeer\w*|research\s+intern|msc\s+student|master\s+student|engineering\s+student|"
+        r"student\s+position|student\s+worker|industrial\s+placement|placement\s+student|placement\s+year|"
+        r"year\s+in\s+industry|early\s+career\w*|off[\s-]cycle)\b"
+    )
     has_intern_in_title = bool(re.search(intern_title_pat, t))
 
     # Rejet immédiat des titres Senior / Confirmé / Management sans mention explicite de stage
@@ -944,7 +950,7 @@ class LinkedInBrowserAgent:
         elif time_filter == "week":
             tpr_param = "&f_TPR=r604800"
 
-        # Mapping geoId LinkedIn officiel
+        # Mapping geoId LinkedIn officiel (Europe UE + Suisse + UK + Nordics + Hubs cibles)
         GEO_IDS = {
             "europe": "91000002",
             "union européenne": "91000002",
@@ -960,12 +966,26 @@ class LinkedInBrowserAgent:
             "germany": "101282230",
             "pays-bas": "102890719",
             "netherlands": "102890719",
+            "royaume-uni": "101165590",
+            "united kingdom": "101165590",
+            "uk": "101165590",
             "irlande": "104738515",
             "ireland": "104738515",
             "suède": "105117694",
             "sweden": "105117694",
+            "danemark": "104514075",
+            "denmark": "104514075",
+            "finlande": "100456013",
+            "finland": "100456013",
+            "norvège": "103819153",
+            "norway": "103819153",
+            "autriche": "103883259",
+            "austria": "103883259",
             "espagne": "105646813",
             "spain": "105646813",
+            "portugal": "100364837",
+            "pologne": "105072130",
+            "poland": "105072130",
             "italie": "103350119",
             "italy": "103350119",
             "france": "105015875",
